@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>语音合成播放</title>
+</head>
+<body>
+    <h3>输入文字：</h3>
+    <input id="text-input" type="text" value="你好，我是你的AI助手">
+    <button onclick="sendText()">播放语音</button>
+    <audio id="player" controls></audio>
+
+    <script>
+        function sendText() {
+            const text = document.getElementById('text-input').value;
+            fetch('/api/tts', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ text })
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('TTS接口失败');
+                return response.blob();
+            })
+            .then(blob => {
+                const audioURL = URL.createObjectURL(blob);
+                const player = document.getElementById('player');
+                player.src = audioURL;
+                player.play();
+            })
+            .catch(error => {
+                alert('错误：' + error);
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI早餐食谱指导</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: #eef1f5;
+            padding: 20px;
+        }
+
+        .recipe-guide-modal {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            width: 100%;
+            max-width: 480px;
+            padding: 35px;
+            position: relative;
+            animation: fadeIn 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border: 1px solid #e2e8f0;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #f1f5f9;
+            border: none;
+            font-size: 20px;
+            color: #64748b;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+
+        .close-btn:hover {
+            background: #e2e8f0;
+            color: #334155;
+            transform: scale(1.1);
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .recipe-section {
+            margin-bottom: 30px;
+        }
+
+        .recipe-section:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .recipe-section h3 {
+            font-size: 18px;
+            color: #334155;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+        }
+
+        .recipe-section ul {
+            list-style: none;
+            padding-left: 28px;
+        }
+
+        .recipe-section li {
+            font-size: 16px;
+            color: #475569;
+            margin-bottom: 12px;
+            position: relative;
+            line-height: 1.5;
+        }
+
+        .recipe-section li::before {
+            content: '✓';
+            position: absolute;
+            left: -28px;
+            top: 2px;
+            color: #86ed56;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .nutrition-info {
+            font-size: 15px;
+            color: #131111;
+            margin-top: 35px;
+            margin-bottom: 35px;
+            padding: 15px 20px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #e8f052, #f0da3a);
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
+            border: none;
+        }
+
+        .nutrition-info strong {
+            color: #1c1b1b;
+            font-weight: 700;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-secondary {
+            background: #10b981;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #059669;
+        }
+
+        .steps-container {
+            display: none;
+            height: 600px;
+            position: relative;
+        }
+
+        .steps-container.active {
+            display: block;
+        }
+
+        .step-content {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .step-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .step-visual {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background: #f0f0f0;
+        }
+
+        .step-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .step-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+            color: white;
+            padding: 20px;
+        }
+
+        .voice-guidance {
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            line-height: 1.4;
+            position: relative;
+        }
+
+        .voice-guidance::before {
+            content: '🎙️';
+            margin-right: 8px;
+            font-size: 16px;
+        }
+
+        .step-description {
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+            text-align: center;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 12px;
+        }
+
+        .step-navigation {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .step-navigation:hover {
+            background: rgba(0, 0, 0, 0.7);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .step-navigation.prev {
+            left: 15px;
+        }
+
+        .step-navigation.next {
+            right: 15px;
+        }
+
+        .video-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+
+        .video-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            .recipe-guide-modal {
+                margin: 0;
+                height: 100vh;
+                border-radius: 0;
+            }
+            
+            .steps-container {
+                height: 100vh;
+            }
+        }
+
+        .popup-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .popup-modal-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .popup-modal-content {
+            width: 90%;
+            height: 90%;
+            max-width: 1000px;
+            max-height: 800px;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .popup-modal-overlay.visible .popup-modal-content {
+            transform: scale(1);
+        }
+
+        .popup-modal-content iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="recipe-guide-modal">
+        <!--<button class="close-btn" onclick="closeModal()">×</button>-->
+        
+        <div class="modal-header">
+            <div class="modal-title">🌅 早餐食谱指导</div>
+        </div>
+        
+        <div class="recipe-section">
+            <h3>🌽 水果玉米制作方法：</h3>
+            <ul>
+                <li>选择新鲜玉米，清洗干净</li>
+                <li>水开后放入玉米煮15-20分钟</li>
+                <li>可加少量盐调味</li>
+            </ul>
+        </div>
+        
+        <div class="recipe-section">
+            <h3>🥚 水煮蛋制作方法：</h3>
+            <ul>
+                <li>鸡蛋室温放置10分钟</li>
+                <li>冷水下锅，水开后煮8分钟</li>
+                <li>立即放入冷水中降温</li>
+            </ul>
+        </div>
+
+        <div class="nutrition-info">
+            <strong>营养价值:</strong> 蛋白质丰富, 约70卡路里
+        </div>
+        
+        <div class="action-buttons">
+            <button class="btn btn-secondary" onclick="closeModal()">
+                知道了
+            </button>
+            <button class="btn btn-primary" onclick="openStepsPopup()">
+                AI生成步骤图
+            </button>
+        </div>
+    </div>
+
+    <div id="steps-popup-modal" class="popup-modal-overlay">
+        <div class="popup-modal-content">
+            <iframe id="steps-iframe" src=""></iframe>
+        </div>
+    </div>
+
+    <script>
+        function openStepsPopup() {
+            const modal = document.getElementById('steps-popup-modal');
+            const iframe = document.getElementById('steps-iframe');
+            
+            // 发送消息给父窗口，请求扩展弹窗大小
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage('expand-recipe-modal', '*');
+            }
+            
+            // Always set the src to ensure it loads, especially for local files.
+            iframe.src = 'buzoutu-popup.html';
+            
+            modal.classList.add('visible');
+        }
+
+        function closeModal() {
+            // This function can close the main guide modal.
+            // In a real app, you might want to hide it instead of closing the window.
+            window.close();
+            alert('关闭主指南');
+        }
+
+        // Listen for messages from the iframe
+        window.addEventListener('message', function(event) {
+            if (event.data === 'close-steps-popup') {
+                const modal = document.getElementById('steps-popup-modal');
+                modal.classList.remove('visible');
+                
+                // 发送消息给父窗口，请求恢复弹窗大小
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage('restore-recipe-modal', '*');
+                }
+            }
+        });
+
+        // Also, let's make the overlay clickable to close the popup
+        document.getElementById('steps-popup-modal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                this.classList.remove('visible');
+                
+                // 发送消息给父窗口，请求恢复弹窗大小
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage('restore-recipe-modal', '*');
+                }
+            }
+        });
+    </script>
+</body>
+</html> 

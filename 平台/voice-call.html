@@ -1,0 +1,649 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>语音通话 - 蓝心智能助手</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #cfe8fc;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        
+
+        /* 顶部区域 */
+        .top-section {
+            text-align: center;
+            margin-top: 3vh;
+            z-index: 10;
+        }
+
+        /* AI头像区域 */
+        .avatar-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .avatar-ring {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, #4f46e5, #7c3aed, #ec4899, #f59e0b, #4f46e5);
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            animation: rotate 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .avatar-inner {
+            width: 100%;
+            height: 100%;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .heart-icon {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            animation: heartbeat 2s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        /* 标题和状态 */
+        .call-title {
+            color: white;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .call-status {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            font-weight: 400;
+            margin-bottom: 18px;
+        }
+
+        /* 中间对话区域 */
+        .chat-section {
+            width: 90%;
+            max-width: 700px;
+            z-index: 10;
+            margin-bottom: 18px;
+        }
+
+        .chat-bubble {
+            background: rgba(30, 30, 30, 0.8);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 25px;
+            margin: 10px 0;
+            font-size: 15px;
+            line-height: 1.5;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .listening-indicator {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 16px;
+            margin: 20px 0;
+        }
+
+        /* 底部控制区域 */
+        .bottom-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 30px;
+            z-index: 10;
+            transition: margin-top 0.3s ease;
+        }
+
+        /* 主要控制按钮 */
+        .main-controls {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 18px;
+        }
+
+        .control-btn {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+            .control-btn:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+            }
+
+            .control-btn:active {
+                transform: translateY(-1px);
+            }
+
+            .control-btn .material-icons {
+                font-size: 28px;
+            }
+
+        .mic-btn {
+            background: #bfc9d9;
+            color: #222;
+        }
+
+            .mic-btn.active {
+                background: #2563eb;
+                color: #fff;
+            }
+
+            .mic-btn.listening {
+                background: #10b981;
+                color: #fff;
+            }
+
+        .mute-btn {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        /* 次要控制按钮 */
+        .secondary-controls {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 10px;
+        }
+
+        .secondary-btn {
+            background: #fff;
+            color: #2563eb;
+            border: 2px solid #2563eb;
+            font-weight: 600;
+            border-radius: 25px;
+            padding: 10px 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+            .secondary-btn:hover, .secondary-btn:active, .secondary-btn.active {
+                background: #2563eb;
+                color: #fff;
+                border: 2px solid #2563eb;
+            }
+
+            .secondary-btn .material-icons {
+                color: inherit;
+            }
+
+
+
+        /* 返回按钮 */
+        .back-btn {
+            position: fixed;
+            top: 18px;
+            left: 18px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 20;
+        }
+
+            .back-btn:hover {
+                background: rgba(255, 255, 255, 0.3);
+                transform: scale(1.1);
+            }
+
+        /* 通话时长 */
+        .call-duration {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 15px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        /* 响应式设计 */
+        @media (max-height: 700px) {
+            .top-section {
+                margin-top: 8vh;
+            }
+
+            .avatar-ring {
+                width: 150px;
+                height: 150px;
+            }
+
+            .heart-icon {
+                width: 75px;
+                height: 75px;
+            }
+
+            .call-title {
+                font-size: 24px;
+            }
+        }
+
+        /* 新增功能提示 */
+        .feature-badges {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 20;
+        }
+
+        .feature-badge {
+            background: rgba(239, 68, 68, 0.9);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        #handsfreeBtn {
+            display: block;
+            margin: 0 auto 10px auto;
+            width: 70px;
+            height: 70px;
+            background: #10b981;
+            color: #fff;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.2);
+            transition: background 0.3s, color 0.3s;
+        }
+        #handsfreeBtn.active {
+            background: #10b981;
+            color: #fff;
+        }
+
+        #handsfreeBtn .material-icons {
+            color: #fff;
+            font-size: 32px;
+            transition: color 0.3s;
+        }
+        #handsfreeBtn.active .material-icons {
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <button class="back-btn" onclick="goBack()">
+        <i class="material-icons">arrow_back</i>
+    </button>
+
+    <div class="feature-badges">
+        <div class="feature-badge">NEW</div>
+    </div>
+
+    <div class="top-section">
+        <div class="avatar-container">
+            <div class="avatar-ring">
+                <div class="avatar-inner">
+                    <img src="蓝心大模型标志.png" alt="蓝心大模型标志" class="heart-icon">
+                </div>
+            </div>
+        </div>
+
+        <h1 class="call-title">蓝心智能助手</h1>
+        <div class="call-status" id="callStatus">通话中</div>
+        <button id="handsfreeBtn" class="control-btn mic-btn" onclick="playHandsfreeAudio()">
+            <i class="material-icons">volume_up</i>
+
+        </button>
+
+        <div class="call-duration" id="duration">00:00</div>
+    </div>
+
+    <div class="chat-section">
+        <div class="chat-bubble" id="aiMessage">
+            您好！我是蓝心智能助手，很高兴为您服务。请问有什么可以帮助您的吗？
+        </div>
+        <div class="listening-indicator" id="listeningIndicator" style="display: none;">
+            正在聆听...
+        </div>
+        <div class="chat-bubble" id="thinkingBubble" style="display: none;">
+            我正在仔细聆听您的话语...
+        </div>
+        <div class="input-row" style="display: flex; align-items: center; margin-top: 18px;">
+            <input id="textInput" type="text" placeholder="请输入内容..." style="flex:1; padding: 10px 16px; border-radius: 20px; border: none; outline: none; font-size: 15px; margin-right: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+            <button id="sendBtn" style="padding: 10px 22px; border-radius: 20px; border: none; background: #2563eb; color: #fff; font-size: 15px; cursor: pointer; font-weight: 600; box-shadow: 0 2px 8px rgba(37,99,235,0.12);">发送</button>
+        </div>
+    </div>
+
+    <div class="bottom-section">
+        <div class="main-controls">
+            <button class="control-btn mic-btn active" id="listenBtn" onclick="startListening()">
+                <i class="material-icons">mic</i>
+            </button>
+            <button class="control-btn mute-btn" onclick="endCall()">
+                <i class="material-icons">call_end</i>
+            </button>
+        </div>
+
+        <div class="secondary-controls">
+            <button class="secondary-btn" onclick="toggleSubtitle()">
+                <i class="material-icons">subtitles</i>
+                字幕
+            </button>
+            <button class="secondary-btn" onclick="openSettings()">
+                <i class="material-icons">settings</i>
+                设置
+            </button>
+        </div>
+    </div>
+
+
+    <audio id="giveMusic">
+        <source src="audio/hai.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="give">
+        <source src="audio/hai%20(2).mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const giveMusic = document.getElementById('giveMusic');
+        giveMusic.volume = 1.0
+        const give = document.getElementById('give');
+        give.volume = 1.0;
+        let startTime = Date.now();
+        let isMicMuted = false;
+        let isListening = false;
+        let isSubtitleOn = true;
+        let callActive = true;
+        let conversationState = 'waiting'; // waiting, listening, thinking, responding
+        function playHandsfreeAudio() {
+            const aiMessage = document.getElementById('aiMessage').textContent.trim();
+            const giveMusic = document.getElementById('giveMusic');
+            const give = document.getElementById('give');
+
+            // 根据字幕文本判断播放哪个音频
+            if (aiMessage === '您好！我是蓝心智能助手，很高兴为您服务。请问有什么可以帮助您的吗？') {
+                giveMusic.currentTime = 0;
+                giveMusic.play().catch(err => console.warn('播放 hai.mp3 失败:', err));
+            } else if (aiMessage === '🎤 语音功能已激活！请点击麦克风开始对话，我正在准备为您提供个性化的健康指导...') {
+                give.currentTime = 0;
+                give.play().catch(err => console.warn('播放 hai(2).mp3 失败:', err));
+            } else {
+                console.log('当前字幕内容不匹配任何音频，播放默认音频');
+                // 对于其他字幕内容，播放默认音频
+                giveMusic.currentTime = 0;
+                giveMusic.play().catch(err => console.warn('播放默认音频失败:', err));
+            }
+        }
+
+        // 播放音频并在播放完成后更新字幕
+        function playAudioWithSubtitle(audioElement, newSubtitle) {
+            const aiMessage = document.getElementById('aiMessage');
+            const callStatus = document.getElementById('callStatus');
+
+            audioElement.currentTime = 0;
+            audioElement.play().catch(err => console.warn('音频播放失败:', err));
+
+            // 显示音频播放状态
+            callStatus.textContent = '正在播放语音...';
+
+            // 监听音频播放完成事件
+            audioElement.addEventListener('ended', function () {
+                aiMessage.textContent = newSubtitle;
+                callStatus.textContent = '通话中';
+            }, { once: true }); // once: true 确保事件监听器只执行一次
+        }
+
+        // 更新通话时长
+        function updateDuration() {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            document.getElementById('duration').textContent =
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // 切换麦克风状态
+        function toggleMic() {
+            const micBtn = document.getElementById('micBtn');
+            const micIcon = micBtn.querySelector('.material-icons');
+
+            isMicMuted = !isMicMuted;
+
+            if (isMicMuted) {
+                micBtn.style.background = 'rgba(255, 255, 255, 0.2)';
+                micIcon.textContent = 'mic_off';
+            } else {
+                micBtn.style.background = 'rgba(255, 255, 255, 0.2)';
+                micIcon.textContent = 'mic';
+            }
+        }
+
+        // 开始聆听
+        function startListening() {
+            const listenBtn = document.getElementById('listenBtn');
+            const listeningIndicator = document.getElementById('listeningIndicator');
+            const callStatus = document.getElementById('callStatus');
+            const handsfreeBtn = document.getElementById('handsfreeBtn');
+
+            if (!isListening) {
+                isListening = true;
+                listenBtn.classList.add('listening');
+                listeningIndicator.style.display = 'block';
+                callStatus.textContent = '正在聆听...';
+                handsfreeBtn.classList.add('active');
+
+                // 模拟聆听过程
+                setTimeout(() => {
+                    showThinking();
+                }, 3000);
+            }
+        }
+
+        // 显示思考状态
+        function showThinking() {
+            const listeningIndicator = document.getElementById('listeningIndicator');
+            const thinkingBubble = document.getElementById('thinkingBubble');
+            const callStatus = document.getElementById('callStatus');
+
+            listeningIndicator.style.display = 'none';
+            thinkingBubble.style.display = 'block';
+            callStatus.textContent = '思考中...';
+
+            setTimeout(() => {
+                respondToUser();
+            }, 7000);
+        }
+
+        // AI回应
+        function respondToUser() {
+            const listenBtn = document.getElementById('listenBtn');
+            const thinkingBubble = document.getElementById('thinkingBubble');
+            const aiMessage = document.getElementById('aiMessage');
+            const callStatus = document.getElementById('callStatus');
+            const giveMusic = document.getElementById('giveMusic');
+            const handsfreeBtn = document.getElementById('handsfreeBtn');
+
+            listenBtn.classList.remove('listening');
+            thinkingBubble.style.display = 'none';
+            callStatus.textContent = '通话中';
+            isListening = false;
+            handsfreeBtn.classList.remove('active');
+
+            // 更新AI回复
+            const responses = [
+                '我理解您的需求，让我为您制定一个个性化的健康方案。',
+                '根据您的情况，我建议您采用渐进式的减重计划。',
+                '好的，我会根据您的目标为您定制专属的运动和饮食建议。',
+                '我已经为您分析了最适合的健康管理方案，让我详细介绍一下。'
+            ];
+
+            const selectedResponse = responses[Math.floor(Math.random() * responses.length)];
+
+            // 使用同步播放函数，音频播放完成后再更新字幕
+            playAudioWithSubtitle(giveMusic, selectedResponse);
+        }
+
+        // 切换字幕
+        function toggleSubtitle() {
+            isSubtitleOn = !isSubtitleOn;
+            const subtitleBtn = document.querySelector('.secondary-btn');
+            const chatSection = document.querySelector('.chat-section');
+            const bottomSection = document.querySelector('.bottom-section');
+
+            if (isSubtitleOn) {
+                subtitleBtn.style.background = 'rgba(59, 130, 246, 0.8)';
+                chatSection.style.display = 'block';
+                bottomSection.style.marginTop = '0';
+            } else {
+                subtitleBtn.style.background = 'rgba(255, 255, 255, 0.15)';
+                chatSection.style.display = 'none';
+                bottomSection.style.marginTop = '-120px';
+            }
+        }
+
+        // 打开设置
+        function openSettings() {
+            alert('设置功能正在开发中...');
+        }
+
+
+
+        // 结束通话
+        function endCall() {
+            if (confirm('确定要结束通话吗？')) {
+                window.location.href = 'ai-plan.html';
+            }
+        }
+
+        // 返回上一页
+        function goBack() {
+            window.location.href = 'ai-plan.html';
+        }
+
+        // 启动定时器
+        setInterval(updateDuration, 1000);
+
+        // 页面加载完成后的初始化
+        setTimeout(() => {
+            const chatBubbles = document.querySelectorAll('.chat-bubble');
+            chatBubbles.forEach((bubble, index) => {
+                bubble.style.animationDelay = `${index * 0.3}s`;
+            });
+
+            // 初始化字幕按钮状态
+            const subtitleBtn = document.querySelector('.secondary-btn');
+            subtitleBtn.style.background = 'rgba(59, 130, 246, 0.8)';
+        }, 500);
+
+        // 模拟AI主动提醒 - 在第一个音频播放完成后自动播放第二个音频并更新字幕
+        setTimeout(() => {
+            const giveMusic = document.getElementById('giveMusic');
+            const give = document.getElementById('give');
+
+            // 播放第一个音频（欢迎语音）
+            giveMusic.currentTime = 0;
+            giveMusic.play().catch(err => console.warn('播放第一个音频失败:', err));
+
+            // 第一个音频播放完成后，播放第二个音频并更新字幕
+            giveMusic.addEventListener('ended', function () {
+                playAudioWithSubtitle(give, '🎤 语音功能已激活！请点击麦克风开始对话，我正在准备为您提供个性化的健康指导...');
+            }, { once: true });
+        }, 2000);
+
+        // 文字输入发送功能
+        const textInput = document.getElementById('textInput');
+        const sendBtn = document.getElementById('sendBtn');
+        sendBtn.addEventListener('click', sendTextMessage);
+        textInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') sendTextMessage();
+        });
+        function sendTextMessage() {
+            const value = textInput.value.trim();
+            if (!value) return;
+            document.getElementById('aiMessage').textContent = '我：' + value;
+            textInput.value = '';
+        }
+    </script>
+</body>
+
+</html> 

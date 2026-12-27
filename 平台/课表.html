@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人时间安排上传 - 科学减肥计划</title>
+<script src="https://cdn.tailwindcss.com/3.4.16">
+</script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: { primary: "#3b82f6", secondary: "#10b981" },
+      borderRadius: {
+        none: "0px",
+        sm: "4px",
+        DEFAULT: "8px",
+        md: "12px",
+        lg: "16px",
+        xl: "20px",
+        "2xl": "24px",
+        "3xl": "32px",
+        full: "9999px",
+        button: "8px",
+      },
+    },
+  },
+};
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet">
+<style>
+:where([class^="ri-"])::before { content: "\f3c2"; }
+body {
+    background: url('background.jpg') no-repeat center center fixed;
+    background-size: cover;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(245, 247, 255, 0.85);
+    z-index: -1;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+-webkit-appearance: none;
+margin: 0;
+}
+.time-block {
+position: absolute;
+background-color: rgba(141, 211, 199, 0.2);
+border: 1px solid rgba(141, 211, 199, 0.5);
+border-radius: 4px;
+padding: 4px;
+font-size: 12px;
+cursor: pointer;
+transition: all 0.2s;
+}
+.time-block:hover {
+background-color: rgba(141, 211, 199, 0.3);
+box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.time-block.lecture {
+background-color: rgba(187, 222, 251, 0.2);
+border-color: rgba(187, 222, 251, 0.5);
+}
+.time-block.work {
+background-color: rgba(255, 224, 178, 0.2);
+border-color: rgba(255, 224, 178, 0.5);
+}
+.time-block.commute {
+background-color: rgba(252, 141, 98, 0.2);
+border-color: rgba(252, 141, 98, 0.5);
+}
+.custom-checkbox {
+appearance: none;
+width: 18px;
+height: 18px;
+border: 2px solid #d1d5db;
+border-radius: 4px;
+outline: none;
+cursor: pointer;
+position: relative;
+}
+.custom-checkbox:checked {
+background-color: #3b82f6;
+border-color: #3b82f6;
+}
+.custom-checkbox:checked::after {
+content: "";
+position: absolute;
+top: 2px;
+left: 5px;
+width: 5px;
+height: 10px;
+border: solid white;
+border-width: 0 2px 2px 0;
+transform: rotate(45deg);
+}
+.custom-switch {
+position: relative;
+display: inline-block;
+width: 44px;
+height: 24px;
+}
+.custom-switch input {
+opacity: 0;
+width: 0;
+height: 0;
+}
+.slider {
+position: absolute;
+cursor: pointer;
+top: 0;
+left: 0;
+right: 0;
+bottom: 0;
+background-color: #e5e7eb;
+transition: .4s;
+border-radius: 24px;
+}
+.slider:before {
+position: absolute;
+content: "";
+height: 18px;
+width: 18px;
+left: 3px;
+bottom: 3px;
+background-color: white;
+transition: .4s;
+border-radius: 50%;
+}
+input:checked + .slider {
+background-color: #3b82f6;
+}
+input:checked + .slider:before {
+transform: translateX(20px);
+}
+.custom-range {
+-webkit-appearance: none;
+width: 100%;
+height: 6px;
+border-radius: 5px;
+background: #e5e7eb;
+outline: none;
+}
+.custom-range::-webkit-slider-thumb {
+-webkit-appearance: none;
+appearance: none;
+width: 18px;
+height: 18px;
+border-radius: 50%;
+background: #3b82f6;
+cursor: pointer;
+}
+.custom-range::-moz-range-thumb {
+width: 18px;
+height: 18px;
+border-radius: 50%;
+background: #3b82f6;
+cursor: pointer;
+border: none;
+}
+</style>
+</head>
+<body>
+  
+<div class="min-h-screen flex flex-col" style="position:relative;">
+    <button onclick="window.location.href='ai-plan.html'" style="position:absolute;top:20px;right:24px;width:120px;padding:11px 0;background:linear-gradient(90deg,#3b82f6 0%,#6366f1 100%);color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:500;box-shadow:0 2px 8px rgba(59,130,246,.10);display:flex;align-items:center;justify-content:center;z-index:10;transition:background 0.2s;cursor:pointer;">
+        <i class="ri-arrow-left-line" style="vertical-align:middle;margin-right:8px;font-size:20px;"></i>
+        返回
+    </button>
+<main class="flex-1 container mx-auto px-4 py-8" style="margin-top:2rem;">
+<div class="max-w-4xl mx-auto">
+<div class="text-center mb-8">
+<div class="w-16 h-16 mx-auto mb-4 flex items-center justify-center bg-blue-50 rounded-full">
+<i class="ri-calendar-line text-primary ri-2x"></i>
+</div>
+<h1 class="text-3xl font-bold text-gray-800 mb-2">个人时间安排上传</h1>
+<p class="text-gray-600">为了给您制定更科学合理的减肥计划，请上传您的日常时间安排</p>
+<div class="flex justify-center items-center mt-4 space-x-8">
+<div class="flex items-center text-sm text-gray-600">
+<div class="w-8 h-8 flex items-center justify-center bg-blue-50 rounded-full mr-2">
+<i class="ri-timer-line text-primary"></i>
+</div>
+<span>合理规划时间</span>
+</div>
+<div class="flex items-center text-sm text-gray-600">
+<div class="w-8 h-8 flex items-center justify-center bg-green-50 rounded-full mr-2">
+<i class="ri-heart-pulse-line text-secondary"></i>
+</div>
+<span>科学健康减重</span>
+</div>
+<div class="flex items-center text-sm text-gray-600">
+<div class="w-8 h-8 flex items-center justify-center bg-blue-50 rounded-full mr-2">
+<i class="ri-shield-check-line text-primary"></i>
+</div>
+<span>专业指导监督</span>
+</div>
+</div>
+</div>
+<!-- 身份选择 Tab -->
+<div class="bg-white rounded shadow-sm mb-8">
+<div class="flex border-b">
+<button id="tab-student" class="tab-btn flex-1 py-4 font-medium text-center border-b-2 border-primary text-primary">
+<div class="w-6 h-6 flex items-center justify-center mx-auto mb-1">
+<i class="ri-book-open-line"></i>
+</div>
+学生
+</button>
+<button id="tab-employee" class="tab-btn flex-1 py-4 font-medium text-center border-b-2 border-transparent text-gray-500">
+<div class="w-6 h-6 flex items-center justify-center mx-auto mb-1">
+<i class="ri-briefcase-line"></i>
+</div>
+职场人士
+</button>
+<button id="tab-freelancer" class="tab-btn flex-1 py-4 font-medium text-center border-b-2 border-transparent text-gray-500">
+<div class="w-6 h-6 flex items-center justify-center mx-auto mb-1">
+<i class="ri-time-line"></i>
+</div>
+自由职业者
+</button>
+</div>
+</div>
+<!-- 学生版块 -->
+<div id="content-student" class="tab-content">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+<div class="bg-white rounded shadow-sm p-6 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full opacity-50"></div>
+<h3 class="text-lg font-medium text-gray-800 mb-4 flex items-center">
+<div class="w-8 h-8 flex items-center justify-center bg-blue-50 rounded-full mr-2">
+<i class="ri-book-open-line text-primary"></i>
+</div>
+上传课表
+</h3>
+<div class="space-y-4">
+<div class="flex items-center justify-between">
+<span class="text-gray-600">下载标准课表模板</span>
+<button class="flex items-center text-primary !rounded-button whitespace-nowrap">
+<div class="w-5 h-5 flex items-center justify-center mr-1">
+<i class="ri-download-line"></i>
+</div>
+下载模板
+</button>
+</div>
+<div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center" id="upload-area">
+  <div class="w-12 h-12 flex items-center justify-center mx-auto mb-2 text-gray-400">
+    <i class="ri-upload-cloud-line ri-2x"></i>
+  </div>
+  <p class="text-gray-600 mb-2">拖拽文件到此处或</p>
+  <input type="file" id="file-input" accept=".xls,.xlsx,image/*" style="display:none">
+  <button type="button" id="select-file-btn" class="bg-primary text-white px-4 py-2 !rounded-button whitespace-nowrap">选择文件</button>
+  <p class="text-xs text-gray-500 mt-2">支持 Excel、图片格式</p>
+  <div id="preview-area" class="mt-4"></div>
+</div>
+<script>
+// 选择文件按钮点击
+const selectFileBtn = document.getElementById('select-file-btn');
+const fileInput = document.getElementById('file-input');
+const previewArea = document.getElementById('preview-area');
+selectFileBtn.addEventListener('click', () => fileInput.click());
+// 文件选择后显示预览
+fileInput.addEventListener('change', function() {
+  previewArea.innerHTML = '';
+  if (this.files && this.files[0]) {
+    const file = this.files[0];
+    if (file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        previewArea.innerHTML = `<img src="${e.target.result}" alt="预览" style="max-width: 100%; max-height: 240px; margin: 0 auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.07);" />`;
+      };
+      reader.readAsDataURL(file);
+    } else {
+      previewArea.innerHTML = `<span class='text-gray-500'>已选择文件：${file.name}</span>`;
+    }
+  }
+});
+</script>
+</div>
+</div>
+<div class="bg-white rounded shadow-sm p-6 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-24 h-24 bg-green-50 rounded-bl-full opacity-50"></div>
+<h3 class="text-lg font-medium text-gray-800 mb-4 flex items-center">
+<div class="w-8 h-8 flex items-center justify-center bg-green-50 rounded-full mr-2">
+<i class="ri-settings-3-line text-secondary"></i>
+</div>
+快速设置
+</h3>
+<div class="space-y-4">
+<div>
+<label class="block text-gray-600 mb-2">平均每天上课时间</label>
+<div class="flex items-center">
+<select class="w-full bg-gray-50 border border-gray-300 rounded px-3 py-2 pr-8 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+<option>4-6 小时</option>
+<option>6-8 小时</option>
+<option>8-10 小时</option>
+<option>10 小时以上</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block text-gray-600 mb-2">是否有早课（8:00 前）</label>
+<div class="flex items-center">
+<label class="custom-switch">
+<input type="checkbox" class="sr-only">
+<span class="slider"></span>
+</label>
+</div>
+</div>
+<div>
+<label class="block text-gray-600 mb-2">是否有晚课（18:00 后）</label>
+<div class="flex items-center">
+<label class="custom-switch">
+<input type="checkbox" class="sr-only">
+<span class="slider"></span>
+</label>
+</div>
+</div>
+<div>
+<label class="block text-gray-600 mb-2">周末是否有课</label>
+<div class="flex items-center space-x-4">
+<label class="flex items-center">
+<input type="checkbox" class="custom-checkbox mr-2">
+<span>周六</span>
+</label>
+<label class="flex items-center">
+<input type="checkbox" class="custom-checkbox mr-2">
+<span>周日</span>
+</label>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-white rounded shadow-sm p-6 mb-8">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-medium text-gray-800">手动编辑课表</h3>
+<div class="flex space-x-2">
+
+</div>
+</div>
+<div class="overflow-x-auto">
+<div class="timetable min-w-[800px] h-[600px] relative border border-gray-200 rounded">
+<!-- 时间轴 -->
+<div class="absolute left-0 top-0 bottom-0 w-16 bg-gray-50 border-r border-gray-200 flex flex-col">
+<div class="h-10 border-b border-gray-200 flex items-center justify-center text-xs font-medium text-gray-500">时间</div>
+<div class="flex-1 relative">
+<div class="absolute inset-0 flex flex-col">
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">8:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">9:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">10:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">11:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">12:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">13:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">14:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">15:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">16:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">17:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">18:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">19:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">20:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">21:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">22:00</div>
+</div>
+</div>
+</div>
+<!-- 星期 -->
+<div class="absolute left-16 right-0 top-0 h-10 flex border-b border-gray-200">
+<div class="flex-1 flex items-center justify-center text-xs font-medium text-gray-700 border-r border-gray-200">周一</div>
+<div class="flex-1 flex items-center justify-center text-xs font-medium text-gray-700 border-r border-gray-200">周二</div>
+<div class="flex-1 flex items-center justify-center text-xs font-medium text-gray-700 border-r border-gray-200">周三</div>
+<div class="flex-1 flex items-center justify-center text-xs font-medium text-gray-700 border-r border-gray-200">周四</div>
+<div class="flex-1 flex items-center justify-center text-xs font-medium text-gray-700 border-r border-gray-200">周五</div>
+<div class="flex-1 flex items-center justify-center text-xs font-medium text-gray-700 border-r border-gray-200">周六</div>
+<div class="flex-1 flex items-center justify-center text-xs font-medium text-gray-700">周日</div>
+</div>
+<!-- 网格 -->
+<div class="absolute left-16 right-0 top-10 bottom-0 grid grid-cols-7">
+<div class="border-r border-gray-200 relative">
+<div class="time-block lecture" style="top: 0px; height: 90px; left: 4px; right: 4px;">高等数学</div>
+<div class="time-block lecture" style="top: 90px; height: 60px; left: 4px; right: 4px;">大学英语</div>
+<div class="time-block" style="top: 150px; height: 60px; left: 4px; right: 4px;">午休时间</div>
+<div class="time-block lecture" style="top: 210px; height: 90px; left: 4px; right: 4px;">计算机组成原理</div>
+<div class="time-block work" style="top: 310px; height: 90px; left: 4px; right: 4px;">物理实验</div>
+<div class="time-block work" style="top: 420px; height: 90px; left: 4px; right: 4px;">程序设计</div>
+</div>
+<div class="border-r border-gray-200 relative">
+<div class="time-block lecture" style="top: 0px; height: 90px; left: 4px; right: 4px;">线性代数</div>
+<div class="time-block lecture" style="top: 90px; height: 60px; left: 4px; right: 4px;">大学物理</div>
+<div class="time-block" style="top: 150px; height: 60px; left: 4px; right: 4px;">午休时间</div>
+<div class="time-block lecture" style="top: 210px; height: 90px; left: 4px; right: 4px;">计算机基础</div>
+<div class="time-block work" style="top: 310px; height: 90px; left: 4px; right: 4px;">人机交互</div>
+<div class="time-block work" style="top: 420px; height: 90px; left: 4px; right: 4px;">程序实验</div>
+</div>
+<div class="border-r border-gray-200 relative">
+<div class="time-block lecture" style="top: 0px; height: 90px; left: 4px; right: 4px;">高等数学</div>
+<div class="time-block lecture" style="top: 90px; height: 60px; left: 4px; right: 4px;">大学英语</div>
+<div class="time-block" style="top: 150px; height: 60px; left: 4px; right: 4px;">午休时间</div>
+<div class="time-block lecture" style="top: 210px; height: 90px; left: 4px; right: 4px;">C语言</div>
+
+<div class="time-block work" style="top: 310px; height: 90px; left: 4px; right: 4px;">形式政策</div>
+<div class="time-block work" style="top: 420px; height: 90px; left: 4px; right: 4px;">程序设计</div>
+</div>
+<div class="border-r border-gray-200 relative">
+<div class="time-block lecture" style="top: 0px; height: 90px; left: 4px; right: 4px;">线性代数</div>
+<div class="time-block lecture" style="top: 90px; height: 60px; left: 4px; right: 4px;">大学物理</div>
+<div class="time-block" style="top: 150px; height: 60px; left: 4px; right: 4px;">午休时间</div>
+<div class="time-block lecture" style="top: 210px; height: 90px; left: 4px; right: 4px;">JAVA</div>
+<div class="time-block work" style="top: 310px; height: 90px; left: 4px; right: 4px;">物理实验</div>
+<div class="time-block work" style="top: 420px; height: 90px; left: 4px; right: 4px;">互联网应用开发</div>
+</div>
+<div class="border-r border-gray-200 relative">
+<div class="time-block lecture" style="top: 0px; height: 90px; left: 4px; right: 4px;">高等数学</div>
+<div class="time-block lecture" style="top: 90px; height: 60px; left: 4px; right: 4px;">大学英语</div>
+<div class="time-block" style="top: 150px; height: 60px; left: 4px; right: 4px;">午休时间</div>
+<div class="time-block lecture" style="top: 210px; height: 90px; left: 4px; right: 4px;">Python</div>
+<div class="time-block work" style="top: 310px; height: 90px; left: 4px; right: 4px;">物理实验</div>
+<div class="time-block work" style="top: 420px; height: 90px; left: 4px; right: 4px;">程序设计</div>
+</div>
+<div class="border-r border-gray-200 relative"></div>
+<div class="relative"></div>
+</div>
+</div>
+</div>
+<div class="mt-4 text-sm text-gray-500">
+<!--<p>提示：点击空白处添加课程，拖拽可调整时间</p>-->
+<p>提示：点击空白处添加课程</p>
+</div>
+</div>
+</div>
+<!-- 职场人士版块 -->
+<div id="content-employee" class="tab-content hidden">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+<div class="bg-white rounded shadow-sm p-6 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full opacity-50"></div>
+<h3 class="text-lg font-medium text-gray-800 mb-4 flex items-center">
+<div class="w-8 h-8 flex items-center justify-center bg-blue-50 rounded-full mr-2">
+<i class="ri-time-line text-primary"></i>
+</div>
+工作时间设置
+</h3>
+<div class="space-y-4">
+<div>
+<label class="block text-gray-600 mb-2">工作日</label>
+<div class="flex flex-wrap gap-2">
+<label class="flex items-center px-3 py-1.5 rounded border border-gray-300">
+<input type="checkbox" class="custom-checkbox mr-2" checked>
+<span>周一</span>
+</label>
+<label class="flex items-center px-3 py-1.5 rounded border border-gray-300">
+<input type="checkbox" class="custom-checkbox mr-2" checked>
+<span>周二</span>
+</label>
+<label class="flex items-center px-3 py-1.5 rounded border border-gray-300">
+<input type="checkbox" class="custom-checkbox mr-2" checked>
+<span>周三</span>
+</label>
+<label class="flex items-center px-3 py-1.5 rounded border border-gray-300">
+<input type="checkbox" class="custom-checkbox mr-2" checked>
+<span>周四</span>
+</label>
+<label class="flex items-center px-3 py-1.5 rounded border border-gray-300">
+<input type="checkbox" class="custom-checkbox mr-2" checked>
+<span>周五</span>
+</label>
+<label class="flex items-center px-3 py-1.5 rounded border border-gray-300">
+<input type="checkbox" class="custom-checkbox mr-2">
+<span>周六</span>
+</label>
+<label class="flex items-center px-3 py-1.5 rounded border border-gray-300">
+<input type="checkbox" class="custom-checkbox mr-2">
+<span>周日</span>
+</label>
+</div>
+</div>
+<div>
+<label class="block text-gray-600 mb-2">上班时间</label>
+<div class="flex items-center">
+<select class="w-full bg-gray-50 border border-gray-300 rounded px-3 py-2 pr-8 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+<option>08:30</option>
+<option>09:00</option>
+<option>09:30</option>
+<option>10:00</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block text-gray-600 mb-2">下班时间</label>
+<div class="flex items-center">
+<select class="w-full bg-gray-50 border border-gray-300 rounded px-3 py-2 pr-8 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+<option>17:30</option>
+<option>18:00</option>
+<option>18:30</option>
+<option>19:00</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block text-gray-600 mb-2">午休时间</label>
+<div class="flex items-center space-x-2">
+<select class="w-full bg-gray-50 border border-gray-300 rounded px-3 py-2 pr-8 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+<option>12:00</option>
+<option>12:30</option>
+<option>13:00</option>
+</select>
+<span>至</span>
+<select class="w-full bg-gray-50 border border-gray-300 rounded px-3 py-2 pr-8 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+<option>13:00</option>
+<option>13:30</option>
+<option>14:00</option>
+</select>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-white rounded shadow-sm p-6 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-24 h-24 bg-green-50 rounded-bl-full opacity-50"></div>
+<h3 class="text-lg font-medium text-gray-800 mb-4 flex items-center">
+<div class="w-8 h-8 flex items-center justify-center bg-green-50 rounded-full mr-2">
+<i class="ri-route-line text-secondary"></i>
+</div>
+通勤与加班情况
+</h3>
+<div class="space-y-4">
+<div>
+<label class="block text-gray-600 mb-2">早上通勤时间</label>
+<div class="flex items-center">
+<select class="w-full bg-gray-50 border border-gray-300 rounded px-3 py-2 pr-8 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+<option>30 分钟以内</option>
+<option>30-60 分钟</option>
+<option>60-90 分钟</option>
+<option>90 分钟以上</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block text-gray-600 mb-2">晚上通勤时间</label>
+<div class="flex items-center">
+<select class="w-full bg-gray-50 border border-gray-300 rounded px-3 py-2 pr-8 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+<option>30 分钟以内</option>
+<option>30-60 分钟</option>
+<option>60-90 分钟</option>
+<option>90 分钟以上</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block text-gray-600 mb-2">通常加班情况</label>
+<div class="flex items-center">
+<select class="w-full bg-gray-50 border border-gray-300 rounded px-3 py-2 pr-8 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+<option>几乎不加班</option>
+<option>偶尔加班（每周 1-2 次）</option>
+<option>经常加班（每周 3-4 次）</option>
+<option>几乎天天加班</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block text-gray-600 mb-2">平均每天加班时长</label>
+<div class="flex items-center">
+<select class="w-full bg-gray-50 border border-gray-300 rounded px-3 py-2 pr-8 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+<option>1 小时以内</option>
+<option>1-2 小时</option>
+<option>2-3 小时</option>
+<option>3 小时以上</option>
+</select>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-white rounded shadow-sm p-6 mb-8">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-medium text-gray-800">工作时间表预览</h3>
+
+</div>
+<div class="overflow-x-auto">
+<div class="timetable min-w-[800px] h-[400px] relative border border-gray-200 rounded">
+<!-- 时间轴 -->
+<div class="absolute left-0 top-0 bottom-0 w-16 bg-gray-50 border-r border-gray-200 flex flex-col">
+<div class="h-10 border-b border-gray-200 flex items-center justify-center text-xs font-medium text-gray-500">时间</div>
+<div class="flex-1 relative">
+<div class="absolute inset-0 flex flex-col">
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">8:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">9:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">10:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">11:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">12:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">13:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">14:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">15:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">16:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">17:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">18:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">19:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">20:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">21:00</div>
+<div class="h-[30px] flex items-center justify-center text-xs text-gray-500">22:00</div>
+</div>
+</div>
+</div>
+<!-- 星期 -->
+<div class="absolute left-16 right-0 top-0 h-10 flex border-b border-gray-200">
+<div class="flex-1 flex items-center justify-center text-xs font-medium text-gray-700 border-r border-gray-200">周一</div>
+<div class="flex-1 flex items-center justify-center text-xs font-medium text-gray-700 border-r border-gray-200">周二</div>
+<div class="flex-1 flex items-center justify-center text-xs font-medium text-gray-700 border-r border-gray-200">周三</div>
+<div class="flex-1 flex items-center justify-center text-xs font-medium text-gray-700 border-r border-gray-200">周四</div>
+<div class="flex-1 flex items-center justify-center text-xs font-medium text-gray-700 border-r border-gray-200">周五</div>
+<div class="flex-1 flex items-center justify-center text-xs font-medium text-gray-700 border-r border-gray-200">周六</div>
+<div class="flex-1 flex items-center justify-center text-xs font-medium text-gray-700">周日</div>
+</div>
+<!-- 网格 -->
+<div class="absolute left-16 right-0 top-10 bottom-0 grid grid-cols-7">
+<div class="border-r border-gray-200 relative">
+<div class="time-block commute" style="top: 60px; height: 30px; left: 4px; right: 4px;">
+上班通勤
+</div>
+<div class="time-block work" style="top: 90px; height: 90px; left: 4px; right: 4px;">
+上午工作
+</div>
+<div class="time-block" style="top: 180px; height: 60px; left: 4px; right: 4px;">
+午休
+</div>
+<div class="time-block work" style="top: 240px; height: 90px; left: 4px; right: 4px;">
+下午工作
+</div>
+<div class="time-block commute" style="top: 330px; height: 30px; left: 4px; right: 4px;">
+下班通勤
+</div>
+</div>
+<div class="border-r border-gray-200 relative">
+<div class="time-block commute" style="top: 60px; height: 30px; left: 4px; right: 4px;">
+上班通勤
+</div>
+<div class="time-block work" style="top: 90px; height: 90px; left: 4px; right: 4px;">
+上午工作
+</div>
+<div class="time-block" style="top: 180px; height: 60px; left: 4px; right: 4px;">
+午休
+</div>
+<div class="time-block work" style="top: 240px; height: 90px; left: 4px; right: 4px;">
+下午工作
+</div>
+<div class="time-block commute" style="top: 330px; height: 30px; left: 4px; right: 4px;">
+下班通勤
+</div>
+</div>
+<div class="border-r border-gray-200 relative">
+<div class="time-block commute" style="top: 60px; height: 30px; left: 4px; right: 4px;">
+上班通勤
+</div>
+<div class="time-block work" style="top: 90px; height: 90px; left: 4px; right: 4px;">
+上午工作
+</div>
+<div class="time-block" style="top: 180px; height: 60px; left: 4px; right: 4px;">
+午休
+</div>
+<div class="time-block work" style="top: 240px; height: 90px; left: 4px; right: 4px;">
+下午工作
+</div>
+<div class="time-block commute" style="top: 330px; height: 30px; left: 4px; right: 4px;">
+下班通勤
+</div>
+<div class="time-block work" style="top: 360px; height: 30px; left: 4px; right: 4px;">
+加班
+</div>
+</div>
+<div class="border-r border-gray-200 relative">
+<div class="time-block commute" style="top: 60px; height: 30px; left: 4px; right: 4px;">
+上班通勤
+</div>
+<div class="time-block work" style="top: 90px; height: 90px; left: 4px; right: 4px;">
+上午工作
+</div>
+<div class="time-block" style="top: 180px; height: 60px; left: 4px; right: 4px;">
+午休
+</div>
+<div class="time-block work" style="top: 240px; height: 90px; left: 4px; right: 4px;">
+下午工作
+</div>
+<div class="time-block commute" style="top: 330px; height: 30px; left: 4px; right: 4px;">
+下班通勤
+</div>
+</div>
+<div class="border-r border-gray-200 relative">
+<div class="time-block commute" style="top: 60px; height: 30px; left: 4px; right: 4px;">
+上班通勤
+</div>
+<div class="time-block work" style="top: 90px; height: 90px; left: 4px; right: 4px;">
+上午工作
+</div>
+<div class="time-block" style="top: 180px; height: 60px; left: 4px; right: 4px;">
+午休
+</div>
+<div class="time-block work" style="top: 240px; height: 90px; left: 4px; right: 4px;">
+下午工作
+</div>
+<div class="time-block commute" style="top: 330px; height: 30px; left: 4px; right: 4px;">
+下班通勤
+</div>
+<div class="time-block work" style="top: 360px; height: 30px; left: 4px; right: 4px;">
+加班
+</div>
+</div>
+<div class="border-r border-gray-200 relative"></div>
+<div class="relative"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 自由职业者版块 -->
+<div id="content-freelancer" class="tab-content hidden">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+<div class="bg-white rounded shadow-sm p-6 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full opacity-50"></div>
+<h3 class="text-lg font-medium text-gray-800 mb-4 flex items-center">
+<div class="w-8 h-8 flex items-center justify-center bg-blue-50 rounded-full mr-2">
+<i class="ri-calendar-check-line text-primary"></i>
+</div>
+工作习惯设置
+</h3>
+<div class="space-y-4">
+<div>
+<label class="block text-gray-600 mb-2">通常工作日</label>
+<div class="flex flex-wrap gap-2">
+<label class="flex items-center px-3 py-1.5 rounded border border-gray-300">
+<input type="checkbox" class="custom-checkbox mr-2" checked>
+<span>周一</span>
+</label>
+<label class="flex items-center px-3 py-1.5 rounded border border-gray-300">
+<input type="checkbox" class="custom-checkbox mr-2" checked>
+<span>周二</span>
+</label>
+<label class="flex items-center px-3 py-1.5 rounded border border-gray-300">
+<input type="checkbox" class="custom-checkbox mr-2" checked>
+<span>周三</span>
+</label>
+<label class="flex items-center px-3 py-1.5 rounded border border-gray-300">
+<input type="checkbox" class="custom-checkbox mr-2" checked>
+<span>周四</span>
+</label>
+<label class="flex items-center px-3 py-1.5 rounded border border-gray-300">
+<input type="checkbox" class="custom-checkbox mr-2" checked>
+<span>周五</span>
+</label>
+<label class="flex items-center px-3 py-1.5 rounded border border-gray-300">
+<input type="checkbox" class="custom-checkbox mr-2">
+<span>周六</span>
+</label>
+<label class="flex items-center px-3 py-1.5 rounded border border-gray-300">
+<input type="checkbox" class="custom-checkbox mr-2">
+<span>周日</span>
+</label>
+</div>
+</div>
+<div>
+<label class="block text-gray-600 mb-2">您是哪种工作类型？</label>
+<div class="flex items-center space-x-4">
+<label class="flex items-center">
+<input type="radio" name="work-type" class="custom-checkbox mr-2" checked>
+<span>早起工作型</span>
+</label>
+<label class="flex items-center">
+<input type="radio" name="work-type" class="custom-checkbox mr-2">
+<span>夜间工作型</span>
+</label>
+<label class="flex items-center">
+<input type="radio" name="work-type" class="custom-checkbox mr-2">
+<span>不固定</span>
+</label>
+</div>
+</div>
+<div>
+<label class="block text-gray-600 mb-2">每天平均工作时长</label>
+<div class="flex items-center">
+<input type="range" class="custom-range" min="1" max="12" value="6">
+<span class="ml-2 text-gray-700">6 小时</span>
+</div>
+</div>
+<div>
+<label class="block text-gray-600 mb-2">是否有固定休息时间</label>
+<div class="flex items-center">
+<label class="custom-switch">
+<input type="checkbox" class="sr-only" checked>
+<span class="slider"></span>
+</label>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-white rounded shadow-sm p-6 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-24 h-24 bg-green-50 rounded-bl-full opacity-50"></div>
+<h3 class="text-lg font-medium text-gray-800 mb-4 flex items-center">
+<div class="w-8 h-8 flex items-center justify-center bg-green-50 rounded-full mr-2">
+<i class="ri-timer-flash-line text-secondary"></i>
+</div>
+时间偏好设置
+</h3>
+<div class="space-y-4">
+<div>
+<label class="block text-gray-600 mb-2">最佳工作开始时间</label>
+<div class="flex items-center">
+<select class="w-full bg-gray-50 border border-gray-300 rounded px-3 py-2 pr-8 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+<option>06:00</option>
+<option>07:00</option>
+<option>08:00</option>
+<option>09:00</option>
+<option>10:00</option>
+<option selected>11:00</option>
+<option>12:00</option>
+<option>13:00</option>
+<option>14:00</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block text-gray-600 mb-2">最佳工作结束时间</label>
+<div class="flex items-center">
+<select class="w-full bg-gray-50 border border-gray-300 rounded px-3 py-2 pr-8 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+<option>14:00</option>
+<option>15:00</option>
+<option>16:00</option>
+<option>17:00</option>
+<option selected>18:00</option>
+<option>19:00</option>
+<option>20:00</option>
+<option>21:00</option>
+<option>22:00</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block text-gray-600 mb-2">您通常几点入睡？</label>
+<div class="flex items-center">
+<select class="w-full bg-gray-50 border border-gray-300 rounded px-3 py-2 pr-8 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+<option>21:00</option>
+<option>22:00</option>
+<option>23:00</option>
+<option selected>00:00</option>
+<option>01:00</option>
+<option>02:00</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block text-gray-600 mb-2">您通常几点起床？</label>
+<div class="flex items-center">
+<select class="w-full bg-gray-50 border border-gray-300 rounded px-3 py-2 pr-8 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+<option>05:00</option>
+<option>06:00</option>
+<option selected>07:00</option>
+<option>08:00</option>
+<option>09:00</option>
+<option>10:00</option>
+</select>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-white rounded shadow-sm p-6 mb-8">
+<div class="flex items-center justify-between mb-6">
+<h3 class="text-lg font-medium text-gray-800">自定义时间表</h3>
+<div class="flex space-x-2">
+<button class="flex items-center text-primary px-3 py-1.5 border border-primary !rounded-button whitespace-nowrap" id="add-row-btn">
+  <div class="w-4 h-4 flex items-center justify-center mr-1">
+    <i class="ri-add-line"></i>
+  </div>
+  添加时间段
+</button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="min-w-full divide-y divide-gray-200">
+<thead>
+<tr>
+<th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">日期</th>
+<th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">开始时间</th>
+<th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">结束时间</th>
+<th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">活动类型</th>
+<th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">备注</th>
+<th class="px-4 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+</tr>
+</thead>
+<tbody class="bg-white divide-y divide-gray-200" id="custom-table-body">
+<tr>
+<td class="px-4 py-3 whitespace-nowrap">周一</td>
+<td class="px-4 py-3 whitespace-nowrap">09:00</td>
+<td class="px-4 py-3 whitespace-nowrap">12:00</td>
+<td class="px-4 py-3 whitespace-nowrap">
+<span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800">工作</span>
+</td>
+<td class="px-4 py-3">创意设计工作</td>
+<td class="px-4 py-3 whitespace-nowrap">
+<div class="flex space-x-2">
+<button class="text-gray-600">
+<div class="w-4 h-4 flex items-center justify-center">
+<i class="ri-edit-line"></i>
+</div>
+</button>
+<button class="text-gray-600">
+<div class="w-4 h-4 flex items-center justify-center">
+<i class="ri-delete-bin-line"></i>
+</div>
+</button>
+</div>
+</td>
+</tr>
+<tr>
+<td class="px-4 py-3 whitespace-nowrap">周一</td>
+<td class="px-4 py-3 whitespace-nowrap">13:30</td>
+<td class="px-4 py-3 whitespace-nowrap">17:00</td>
+<td class="px-4 py-3 whitespace-nowrap">
+<span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800">工作</span>
+</td>
+<td class="px-4 py-3">客户会议和项目开发</td>
+<td class="px-4 py-3 whitespace-nowrap">
+<div class="flex space-x-2">
+<button class="text-gray-600">
+<div class="w-4 h-4 flex items-center justify-center">
+<i class="ri-edit-line"></i>
+</div>
+</button>
+<button class="text-gray-600">
+<div class="w-4 h-4 flex items-center justify-center">
+<i class="ri-delete-bin-line"></i>
+</div>
+</button>
+</div>
+</td>
+</tr>
+<tr>
+<td class="px-4 py-3 whitespace-nowrap">周二</td>
+<td class="px-4 py-3 whitespace-nowrap">10:00</td>
+<td class="px-4 py-3 whitespace-nowrap">14:00</td>
+<td class="px-4 py-3 whitespace-nowrap">
+<span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800">工作</span>
+</td>
+<td class="px-4 py-3">内容创作和编辑</td>
+<td class="px-4 py-3 whitespace-nowrap">
+<div class="flex space-x-2">
+<button class="text-gray-600">
+<div class="w-4 h-4 flex items-center justify-center">
+<i class="ri-edit-line"></i>
+</div>
+</button>
+<button class="text-gray-600">
+<div class="w-4 h-4 flex items-center justify-center">
+<i class="ri-delete-bin-line"></i>
+</div>
+</button>
+</div>
+</td>
+</tr>
+<tr>
+<td class="px-4 py-3 whitespace-nowrap">周二</td>
+<td class="px-4 py-3 whitespace-nowrap">16:00</td>
+<td class="px-4 py-3 whitespace-nowrap">18:30</td>
+<td class="px-4 py-3 whitespace-nowrap">
+<span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">学习</span>
+</td>
+<td class="px-4 py-3">技能提升学习</td>
+<td class="px-4 py-3 whitespace-nowrap">
+<div class="flex space-x-2">
+<button class="text-gray-600">
+<div class="w-4 h-4 flex items-center justify-center">
+<i class="ri-edit-line"></i>
+</div>
+</button>
+<button class="text-gray-600">
+<div class="w-4 h-4 flex items-center justify-center">
+<i class="ri-delete-bin-line"></i>
+</div>
+</button>
+</div>
+</td>
+</tr>
+<tr>
+<td class="px-4 py-3 whitespace-nowrap">周三</td>
+<td class="px-4 py-3 whitespace-nowrap">11:00</td>
+<td class="px-4 py-3 whitespace-nowrap">16:00</td>
+<td class="px-4 py-3 whitespace-nowrap">
+<span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800">工作</span>
+</td>
+<td class="px-4 py-3">项目开发和测试</td>
+<td class="px-4 py-3 whitespace-nowrap">
+<div class="flex space-x-2">
+<button class="text-gray-600">
+<div class="w-4 h-4 flex items-center justify-center">
+<i class="ri-edit-line"></i>
+</div>
+</button>
+<button class="text-gray-600">
+<div class="w-4 h-4 flex items-center justify-center">
+<i class="ri-delete-bin-line"></i>
+</div>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<script>
+// 添加时间段功能
+const addRowBtn = document.getElementById('add-row-btn');
+const tableBody = document.getElementById('custom-table-body');
+addRowBtn.addEventListener('click', function() {
+  const tr = document.createElement('tr');
+  tr.className = 'editable-row';
+  tr.innerHTML = `
+    <td class="px-4 py-3 whitespace-nowrap"><input type="text" class="w-20 border rounded px-2 py-1" placeholder="周几"></td>
+    <td class="px-4 py-3 whitespace-nowrap"><input type="time" class="w-24 border rounded px-2 py-1"></td>
+    <td class="px-4 py-3 whitespace-nowrap"><input type="time" class="w-24 border rounded px-2 py-1"></td>
+    <td class="px-4 py-3 whitespace-nowrap">
+      <select class="border rounded px-2 py-1">
+        <option value="">请选择</option>
+        <option value="工作">工作</option>
+        <option value="学习">学习</option>
+        <option value="休息">休息</option>
+        <option value="其他">其他</option>
+      </select>
+    </td>
+    <td class="px-4 py-3"><input type="text" class="w-32 border rounded px-2 py-1" placeholder="备注"></td>
+    <td class="px-4 py-3 whitespace-nowrap">
+      <div class="flex space-x-2">
+        <button class="text-green-600 save-row" title="保存"><div class="w-4 h-4 flex items-center justify-center"><i class="ri-check-line"></i></div></button>
+        <button class="text-gray-600 cancel-row" title="取消"><div class="w-4 h-4 flex items-center justify-center"><i class="ri-close-line"></i></div></button>
+      </div>
+    </td>
+  `;
+  tableBody.appendChild(tr);
+  // 保存按钮事件
+  tr.querySelector('.save-row').onclick = function() {
+    const tds = tr.querySelectorAll('td');
+    const values = Array.from(tr.querySelectorAll('input,select')).map(el => el.value);
+    // 简单校验，至少日期和时间不能为空
+    if (!values[0] || !values[1] || !values[2]) {
+      alert('请填写日期和时间');
+      return;
+    }
+    tr.innerHTML = `
+      <td class="px-4 py-3 whitespace-nowrap">${values[0]}</td>
+      <td class="px-4 py-3 whitespace-nowrap">${values[1]}</td>
+      <td class="px-4 py-3 whitespace-nowrap">${values[2]}</td>
+      <td class="px-4 py-3 whitespace-nowrap">
+        <span class="px-2 py-1 text-xs rounded-full ${values[3]==='学习'?'bg-green-100 text-green-800':'bg-blue-100 text-blue-800'}">${values[3]}</span>
+      </td>
+      <td class="px-4 py-3">${values[4]}</td>
+      <td class="px-4 py-3 whitespace-nowrap">
+        <div class="flex space-x-2">
+          <button class="text-gray-600"><div class="w-4 h-4 flex items-center justify-center"><i class="ri-edit-line"></i></div></button>
+          <button class="text-gray-600"><div class="w-4 h-4 flex items-center justify-center"><i class="ri-delete-bin-line"></i></div></button>
+        </div>
+      </td>
+    `;
+  };
+  // 取消按钮事件
+  tr.querySelector('.cancel-row').onclick = function() {
+    tr.remove();
+  };
+});
+</script>
+</div>
+</div>
+<div class="flex justify-between mt-8">
+<button class="px-6 py-2 border border-gray-300 rounded text-gray-700 !rounded-button whitespace-nowrap">保存草稿</button>
+<div class="flex space-x-4">
+<button id="reset-btn" class="px-6 py-2 border border-gray-300 rounded text-gray-700 !rounded-button whitespace-nowrap">重置</button>
+<button class="px-6 py-2 bg-primary text-white rounded !rounded-button whitespace-nowrap">保存并继续</button>
+</div>
+</div>
+</div>
+</main>
+<footer class="bg-white rounded-t-2xl shadow-inner py-8 px-4 mt-16">
+  <div class="flex justify-center items-center space-x-12 mb-2">
+    <div class="flex items-center space-x-2">
+      <span class="inline-flex items-center justify-center w-8 h-8 bg-blue-50 rounded-full"><i class="ri-shield-cross-line text-primary"></i></span>
+      <span class="text-gray-600">科学减重</span>
+    </div>
+    <div class="flex items-center space-x-2">
+      <span class="inline-flex items-center justify-center w-8 h-8 bg-green-50 rounded-full"><i class="ri-heart-2-line text-secondary"></i></span>
+      <span class="text-gray-600">健康生活</span>
+    </div>
+    <div class="flex items-center space-x-2">
+      <span class="inline-flex items-center justify-center w-8 h-8 bg-blue-50 rounded-full"><i class="ri-emotion-happy-line text-primary"></i></span>
+      <span class="text-gray-600">快乐减脂</span>
+    </div>
+  </div>
+  <div class="text-center text-gray-500 text-sm"> 2025 智愈有方•减重有章 版权所有</div>
+</footer>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  // Tab 切换
+  const tabBtns = document.querySelectorAll(".tab-btn");
+  const tabContents = document.querySelectorAll(".tab-content");
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      // 移除所有 tab 的激活状态
+      tabBtns.forEach((b) => {
+        b.classList.remove("border-primary", "text-primary");
+        b.classList.add("border-transparent", "text-gray-500");
+      });
+      // 添加当前 tab 的激活状态
+      btn.classList.remove("border-transparent", "text-gray-500");
+      btn.classList.add("border-primary", "text-primary");
+      // 隐藏所有内容
+      tabContents.forEach((content) => {
+        content.classList.add("hidden");
+      });
+      // 显示对应内容
+      const tabId = btn.id.replace("tab-", "content-");
+      document.getElementById(tabId).classList.remove("hidden");
+    });
+  });
+  // 自定义滑块值显示
+  const rangeInputs = document.querySelectorAll('input[type="range"]');
+  rangeInputs.forEach((input) => {
+    const valueDisplay = input.nextElementSibling;
+    input.addEventListener("input", () => {
+      valueDisplay.textContent = input.value + " 小时";
+    });
+  });
+  // 自定义开关切换
+  const switchInputs = document.querySelectorAll(".custom-switch input");
+  switchInputs.forEach((input) => {
+    input.addEventListener("change", () => {
+      // 可以在这里添加开关状态变化后的逻辑
+      const label = input.closest("label").nextElementSibling;
+      if (label) {
+        label.textContent = input.checked ? "已开启" : "已关闭";
+      }
+    });
+  });
+  // 下载模板按钮
+  document
+    .querySelector("button:has(.ri-download-line)")
+    .addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.href =
+        "data:text/csv;charset=utf-8,时间,周一,周二,周三,周四,周五\n8:00-9:00,,,,,\n9:00-10:00,,,,,\n10:00-11:00,,,,,";
+      link.download = "课表模板.csv";
+      link.click();
+    });
+  // 选择文件按钮
+  document
+    .querySelector(".border-dashed button")
+    .addEventListener("click", () => {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = ".xlsx,.xls,.csv,.jpg,.jpeg,.png";
+      input.onchange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const div = document.createElement("div");
+          div.className = "mt-2 text-sm text-green-600";
+          div.textContent = `已选择文件：${file.name}`;
+          e.target.parentElement.appendChild(div);
+        }
+      };
+      input.click();
+    });
+  // 添加时间段按钮
+  document
+    .querySelector("button:has(.ri-add-line)")
+    .addEventListener("click", () => {
+      const tbody = document.querySelector("tbody");
+      const tr = document.createElement("tr");
+//       tr.innerHTML = `
+// <td class="px-4 py-3 whitespace-nowrap">
+// <select class="bg-gray-50 border border-gray-300 rounded px-2 py-1">
+// <option>周一</option>
+// <option>周二</option>
+// <option>周三</option>
+// <option>周四</option>
+// <option>周五</option>
+// </select>
+// </td>
+// <td class="px-4 py-3 whitespace-nowrap">
+// <input type="time" class="bg-gray-50 border border-gray-300 rounded px-2 py-1" value="09:00">
+// </td>
+// <td class="px-4 py-3 whitespace-nowrap">
+// <input type="time" class="bg-gray-50 border border-gray-300 rounded px-2 py-1" value="12:00">
+// </td>
+// <td class="px-4 py-3 whitespace-nowrap">
+// <select class="bg-gray-50 border border-gray-300 rounded px-2 py-1">
+// <option value="work">工作</option>
+// <option value="study">学习</option>
+// <option value="rest">休息</option>
+// </select>
+// </td>
+// <td class="px-4 py-3">
+// <input type="text" class="w-full bg-gray-50 border border-gray-300 rounded px-2 py-1" placeholder="请输入备注">
+// </td>
+// <td class="px-4 py-3 whitespace-nowrap">
+// <div class="flex space-x-2">
+// <button class="text-gray-600" onclick="this.closest('tr').remove()">
+// <div class="w-4 h-4 flex items-center justify-center">
+// <i class="ri-delete-bin-line"></i>
+// </div>
+// </button>
+// </div>
+// </td>
+// `;
+      tbody.appendChild(tr);
+    });
+  // 重置按钮
+  document
+    .querySelectorAll('button:has(.ri-refresh-line), button:contains("重置")')
+    .forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const confirmModal = document.createElement("div");
+        confirmModal.className =
+          "fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50";
+        confirmModal.innerHTML = `
+<div class="bg-white rounded-lg p-6 w-80">
+<h3 class="text-lg font-medium text-gray-800 mb-4">确认重置</h3>
+<p class="text-gray-600 mb-6">确定要重置所有内容吗？此操作将清除所有已编辑的时间安排。</p>
+<div class="flex justify-end space-x-2">
+<button class="px-4 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-50 !rounded-button whitespace-nowrap cancel-btn">取消</button>
+<button class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 !rounded-button whitespace-nowrap confirm-btn">确认重置</button>
+</div>
+</div>
+`;
+        document.body.appendChild(confirmModal);
+        confirmModal
+          .querySelector(".cancel-btn")
+          .addEventListener("click", () => {
+            confirmModal.remove();
+          });
+        confirmModal
+          .querySelector(".confirm-btn")
+          .addEventListener("click", () => {
+            // 清除所有时间块
+            document
+              .querySelectorAll(".time-block")
+              .forEach((block) => block.remove());
+            // 清除本地存储
+            localStorage.removeItem("timeSchedule");
+            confirmModal.remove();
+            const toast = document.createElement("div");
+            toast.className =
+              "fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded shadow-lg z-50";
+            toast.textContent = "已重置所有内容";
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+          });
+      });
+    });
+  // 编辑和删除按钮
+  document
+    .querySelectorAll(".ri-edit-line, .ri-delete-bin-line")
+    .forEach((icon) => {
+      icon.closest("button").addEventListener("click", (e) => {
+        const tr = e.target.closest("tr");
+        if (icon.classList.contains("ri-delete-bin-line")) {
+          if (confirm("确定要删除这条记录吗？")) {
+            tr.remove();
+          }
+        } else {
+          const cells = tr.querySelectorAll("td");
+          cells.forEach((cell, index) => {
+            if (index < cells.length - 1) {
+              const text = cell.textContent.trim();
+              cell.innerHTML = `<input type="text" class="w-full bg-gray-50 border border-gray-300 rounded px-2 py-1" value="${text}">`;
+            }
+          });
+        }
+      });
+    });
+  // 调整时间表按钮和时间块点击编辑
+  document
+    .querySelector("button:has(.ri-edit-line)")
+    .addEventListener("click", () => {
+      const timeBlocks = document.querySelectorAll(".time-block");
+      timeBlocks.forEach((block) => {
+        block.style.cursor = "move";
+        block.draggable = true;
+        block.addEventListener("dragstart", (e) => {
+          e.dataTransfer.setData("text/plain", e.target.id);
+          e.target.classList.add("opacity-50");
+        });
+        block.addEventListener("dragend", (e) => {
+          e.target.classList.remove("opacity-50");
+        });
+      });
+    });
+  // 为所有时间块添加点击编辑功能
+  document.querySelectorAll(".time-block").forEach((block) => {
+    block.addEventListener("click", function(e) {
+      e.stopPropagation();
+      
+      // 创建编辑模态框
+      const modal = document.createElement('div');
+      modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+      modal.innerHTML = `
+        <div class="bg-white rounded-lg p-6 w-[480px] max-w-[95vw]">
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-medium text-gray-800">编辑课程信息</h3>
+            <button class="text-gray-400 hover:text-gray-600 close-modal">
+              <i class="ri-close-line text-2xl"></i>
+            </button>
+          </div>
+          <div class="space-y-6">
+            <div>
+              <label class="block text-gray-600 mb-2 font-medium">课程名称</label>
+              <input type="text" class="course-name w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" value="${this.textContent.trim()}" placeholder="请输入课程名称">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-gray-600 mb-2 font-medium">开始时间</label>
+                <select class="start-time w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent appearance-none" style="background-image: url('data:image/svg+xml;charset=US-ASCII,<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M5 7.5L10 12.5L15 7.5\" stroke=\"%236B7280\" stroke-width=\"1.67\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>'); background-position: right 16px center; background-repeat: no-repeat;">
+                  ${Array.from({length: 15}, (_, i) => {
+                    const hour = i + 8;
+                    const currentTop = parseInt(this.style.top) || 0;
+                    const currentHour = Math.floor(currentTop / 30) + 8;
+                    return `<option value="${hour}" ${currentHour === hour ? 'selected' : ''}>${String(hour).padStart(2, '0')}:00</option>`;
+                  }).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-gray-600 mb-2 font-medium">持续时间</label>
+                <select class="duration w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent appearance-none" style="background-image: url('data:image/svg+xml;charset=US-ASCII,<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M5 7.5L10 12.5L15 7.5\" stroke=\"%236B7280\" stroke-width=\"1.67\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>'); background-position: right 16px center; background-repeat: no-repeat;">
+                  ${Array.from({length: 8}, (_, i) => {
+                    const duration = i + 1;
+                    const currentHeight = parseInt(this.style.height) || 30;
+                    const currentDuration = Math.floor(currentHeight / 30);
+                    return `<option value="${duration}" ${currentDuration === duration ? 'selected' : ''}>${duration} 小时</option>`;
+                  }).join('')}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-gray-600 mb-2 font-medium">课程类型</label>
+              <select class="course-type w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent appearance-none" style="background-image: url('data:image/svg+xml;charset=US-ASCII,<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M5 7.5L10 12.5L15 7.5\" stroke=\"%236B7280\" stroke-width=\"1.67\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>'); background-position: right 16px center; background-repeat: no-repeat;">
+                <option value="lecture" ${this.classList.contains('lecture') ? 'selected' : ''}>理论课</option>
+                <option value="work" ${this.classList.contains('work') ? 'selected' : ''}>实验课</option>
+                <option value="default" ${!this.classList.contains('lecture') && !this.classList.contains('work') ? 'selected' : ''}>其他</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-between items-center mt-8 pt-6 border-t border-gray-200">
+            <button class="delete-course flex items-center px-4 py-2 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors duration-200">
+              <i class="ri-delete-bin-line mr-2"></i>
+              删除课程
+            </button>
+            <div class="flex space-x-3">
+              <button class="cancel-edit px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors duration-200">取消</button>
+              <button class="save-edit px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors duration-200">保存</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      // 关闭模态框
+      const closeModal = () => {
+        modal.classList.add('opacity-0');
+        setTimeout(() => modal.remove(), 200);
+      };
+
+      // 绑定关闭按钮事件
+      modal.querySelector('.close-modal').addEventListener('click', closeModal);
+      modal.querySelector('.cancel-edit').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      // 删除课程
+      modal.querySelector('.delete-course').addEventListener('click', () => {
+        const confirmModal = document.createElement('div');
+        confirmModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[60]';
+        confirmModal.innerHTML = `
+          <div class="bg-white rounded-lg p-6 w-[400px] max-w-[95vw]">
+            <div class="flex items-center mb-4">
+              <div class="w-10 h-10 flex items-center justify-center bg-red-50 rounded-full mr-3">
+                <i class="ri-error-warning-line text-red-600 text-xl"></i>
+              </div>
+              <h3 class="text-lg font-medium text-gray-800">确认删除</h3>
+            </div>
+            <p class="text-gray-600 mb-6">确定要删除这节课程吗？此操作无法撤销。</p>
+            <div class="flex justify-end space-x-3">
+              <button class="cancel-delete px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">取消</button>
+              <button class="confirm-delete px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">确认删除</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(confirmModal);
+
+        confirmModal.querySelector('.cancel-delete').addEventListener('click', () => confirmModal.remove());
+        confirmModal.querySelector('.confirm-delete').addEventListener('click', () => {
+          this.remove();
+          confirmModal.remove();
+          closeModal();
+          
+          // 显示删除成功提示
+          const toast = document.createElement('div');
+          toast.className = 'fixed bottom-4 right-4 bg-gray-800 text-white px-4 py-2 rounded-lg shadow-lg z-50 flex items-center';
+          toast.innerHTML = `
+            <i class="ri-check-line mr-2"></i>
+            <span>课程已删除</span>
+          `;
+          document.body.appendChild(toast);
+          setTimeout(() => toast.remove(), 2000);
+        });
+      });
+
+      // 保存修改
+      modal.querySelector('.save-edit').addEventListener('click', () => {
+        const name = modal.querySelector('.course-name').value.trim();
+        if (!name) {
+          modal.querySelector('.course-name').classList.add('border-red-500', 'ring-2', 'ring-red-200');
+          return;
+        }
+
+        const startTime = parseInt(modal.querySelector('.start-time').value);
+        const duration = parseInt(modal.querySelector('.duration').value);
+        const type = modal.querySelector('.course-type').value;
+
+        // 更新课程信息
+        this.textContent = name;
+        this.style.top = `${(startTime - 8) * 30}px`;
+        this.style.height = `${duration * 30}px`;
+
+        // 更新课程类型样式
+        this.classList.remove('lecture', 'work');
+        if (type !== 'default') {
+          this.classList.add(type);
+        }
+
+        closeModal();
+        
+        // 显示保存成功提示
+        const toast = document.createElement('div');
+        toast.className = 'fixed bottom-4 right-4 bg-gray-800 text-white px-4 py-2 rounded-lg shadow-lg z-50 flex items-center';
+        toast.innerHTML = `
+          <i class="ri-check-line mr-2"></i>
+          <span>修改已保存</span>
+        `;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2000);
+      });
+
+      // 添加输入框聚焦效果
+      modal.querySelectorAll('input, select').forEach(el => {
+        el.addEventListener('focus', () => {
+          el.classList.remove('border-red-500', 'ring-2', 'ring-red-200');
+        });
+      });
+
+      // 添加动画效果
+      requestAnimationFrame(() => {
+        modal.querySelector('.bg-white').style.transform = 'scale(1)';
+        modal.querySelector('.bg-white').style.opacity = '1';
+      });
+    });
+  });
+  // 保存草稿和保存并继续按钮
+  document.addEventListener("DOMContentLoaded", function () {
+    // 加载保存的草稿数据
+    const loadDraft = () => {
+      const savedData = localStorage.getItem("timeSchedule");
+      if (savedData) {
+        const data = JSON.parse(savedData);
+        // 切换到对应的身份标签
+        const tabBtn = document.querySelector(
+          `#tab-${data.type.toLowerCase()}`,
+        );
+        if (tabBtn) {
+          tabBtn.click();
+        }
+
+        // 恢复表单数据
+        if (data.formData) {
+          Object.entries(data.formData).forEach(([selector, value]) => {
+            const element = document.querySelector(selector);
+            if (element) {
+              if (element.type === "checkbox" || element.type === "radio") {
+                element.checked = value;
+              } else if (element.tagName === "SELECT") {
+                element.value = value;
+              } else {
+                element.value = value;
+              }
+            }
+          });
+        }
+
+        // 恢复时间块
+        data.timeBlocks.forEach((block) => {
+          const dayColumn = Array.from(
+            document.querySelectorAll(".timetable .grid-cols-7 > div"),
+          ).find(
+            (div) =>
+              div.previousElementSibling?.textContent.trim() === block.day,
+          );
+          if (dayColumn) {
+            const newBlock = document.createElement("div");
+            newBlock.className = `time-block ${block.type}`;
+            newBlock.textContent = block.content;
+            newBlock.style.top = block.top;
+            newBlock.style.height = block.height;
+            newBlock.style.left = "4px";
+            newBlock.style.right = "4px";
+            dayColumn.appendChild(newBlock);
+          }
+        });
+
+        // 恢复自定义时间表数据
+        if (data.customTimeTable) {
+          const tbody = document.querySelector("tbody");
+          data.customTimeTable.forEach((row) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+<td class="px-4 py-3 whitespace-nowrap">${row.day}</td>
+<td class="px-4 py-3 whitespace-nowrap">${row.startTime}</td>
+<td class="px-4 py-3 whitespace-nowrap">${row.endTime}</td>
+<td class="px-4 py-3 whitespace-nowrap">
+<span class="px-2 py-1 text-xs rounded-full ${row.typeClass}">${row.type}</span>
+</td>
+<td class="px-4 py-3">${row.note}</td>
+<td class="px-4 py-3 whitespace-nowrap">
+<div class="flex space-x-2">
+<button class="text-gray-600">
+<div class="w-4 h-4 flex items-center justify-center">
+<i class="ri-edit-line"></i>
+</div>
+</button>
+<button class="text-gray-600">
+<div class="w-4 h-4 flex items-center justify-center">
+<i class="ri-delete-bin-line"></i>
+</div>
+</button>
+</div>
+</td>
+`;
+            tbody.appendChild(tr);
+          });
+        }
+      }
+    };
+    // 保存草稿按钮
+    document
+      .querySelector('button:contains("保存草稿")')
+      .addEventListener("click", () => {
+        const data = {
+          type: document
+            .querySelector(".tab-btn:not(.border-transparent)")
+            .textContent.trim(),
+          timeBlocks: [],
+          formData: {},
+          customTimeTable: [],
+        };
+
+        // 收集表单数据
+        document.querySelectorAll("input, select").forEach((element) => {
+          const selector = generateUniqueSelector(element);
+          if (element.type === "checkbox" || element.type === "radio") {
+            data.formData[selector] = element.checked;
+          } else {
+            data.formData[selector] = element.value;
+          }
+        });
+
+        // 收集自定义时间表数据
+        document.querySelectorAll("tbody tr").forEach((tr) => {
+          const cells = tr.querySelectorAll("td");
+          if (cells.length >= 5) {
+            data.customTimeTable.push({
+              day: cells[0].textContent.trim(),
+              startTime: cells[1].textContent.trim(),
+              endTime: cells[2].textContent.trim(),
+              type: cells[3].querySelector("span")?.textContent.trim() || "",
+              typeClass: cells[3].querySelector("span")?.className || "",
+              note: cells[4].textContent.trim(),
+            });
+          }
+        });
+        // 收集所有时间块数据
+        document.querySelectorAll(".time-block").forEach((block) => {
+          const dayColumn = block.closest(".border-r, .relative");
+          const dayIndex = Array.from(dayColumn.parentElement.children).indexOf(
+            dayColumn,
+          );
+          const days = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+          data.timeBlocks.push({
+            day: days[dayIndex],
+            content: block.textContent.trim(),
+            type: block.classList.contains("work")
+              ? "work"
+              : block.classList.contains("lecture")
+                ? "lecture"
+                : block.classList.contains("commute")
+                  ? "commute"
+                  : "",
+            top: block.style.top,
+            height: block.style.height,
+          });
+        });
+        localStorage.setItem("timeSchedule", JSON.stringify(data));
+        const toast = document.createElement("div");
+        toast.className =
+          "fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded shadow-lg z-50";
+        toast.textContent = "草稿已保存";
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2000);
+      });
+    // 生成唯一选择器的辅助函数
+    function generateUniqueSelector(element) {
+      let selector = element.tagName.toLowerCase();
+      if (element.id) {
+        selector += `#${element.id}`;
+      } else if (element.className) {
+        selector += `.${Array.from(element.classList).join(".")}`;
+      }
+      return selector;
+    }
+
+    // 重置按钮
+    document
+      .querySelector('button:contains("重置")')
+      .addEventListener("click", () => {
+        const confirmModal = document.createElement("div");
+        confirmModal.id = "resetConfirmModal";
+        confirmModal.className =
+          "fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50";
+        confirmModal.innerHTML = `
+<div class="bg-white rounded-lg p-6 w-96 max-w-[90%] shadow-xl">
+<div class="flex items-center mb-4">
+<div class="w-8 h-8 flex items-center justify-center bg-red-50 rounded-full mr-3">
+<i class="ri-alert-line text-red-600 text-xl"></i>
+</div>
+<h3 class="text-lg font-medium text-gray-800">确认重置</h3>
+</div>
+<p class="text-gray-600 mb-6 pl-11">确定要重置所有内容吗？此操作将清除所有已编辑的时间安排。</p>
+<div class="flex justify-end space-x-3">
+<button id="cancelResetBtn" class="px-4 py-2 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors duration-200 !rounded-button whitespace-nowrap">取消</button>
+<button id="confirmResetBtn" class="px-4 py-2 bg-red-600 text-white hover:bg-red-700 transition-colors duration-200 !rounded-button whitespace-nowrap flex items-center">
+<i class="ri-delete-bin-line mr-1"></i>
+确认重置
+</button>
+</div>
+</div>
+`;
+        document.body.appendChild(confirmModal);
+        // 点击模态框外部关闭
+        confirmModal.addEventListener("click", (e) => {
+          if (e.target === confirmModal) {
+            confirmModal.remove();
+          }
+        });
+        // 取消按钮
+        document
+          .getElementById("cancelResetBtn")
+          .addEventListener("click", () => {
+            confirmModal.remove();
+          });
+        // 确认按钮
+        document
+          .getElementById("confirmResetBtn")
+          .addEventListener("click", () => {
+            // 清空所有静态课表内容（不移除方框）
+            document
+              .querySelectorAll(".time-block")
+              .forEach((block) => { block.textContent = ""; });
+            // 清除本地存储
+            localStorage.removeItem("timeSchedule");
+            confirmModal.remove();
+            // 显示成功提示
+            const toast = document.createElement("div");
+            toast.className =
+              "fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded shadow-lg z-50 flex items-center";
+            toast.innerHTML = `
+<i class="ri-check-line mr-2"></i>
+<span>已重置所有内容</span>
+`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+          });
+      });
+    // 保存并继续按钮
+    document
+      .querySelector('button:contains("保存并继续")')
+      .addEventListener("click", () => {
+        const timeBlocks = document.querySelectorAll(".time-block");
+        if (timeBlocks.length === 0) {
+          const toast = document.createElement("div");
+          toast.className =
+            "fixed bottom-4 right-4 bg-red-500 text-white px-4 py-2 rounded shadow-lg z-50";
+          toast.textContent = "请至少添加一个时间安排";
+          document.body.appendChild(toast);
+          setTimeout(() => toast.remove(), 2000);
+          return;
+        }
+        // 保存数据
+        const data = {
+          type: document
+            .querySelector(".tab-btn:not(.border-transparent)")
+            .textContent.trim(),
+          timeBlocks: [],
+        };
+        timeBlocks.forEach((block) => {
+          const dayColumn = block.closest(".border-r, .relative");
+          const dayIndex = Array.from(dayColumn.parentElement.children).indexOf(
+            dayColumn,
+          );
+          const days = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+          data.timeBlocks.push({
+            day: days[dayIndex],
+            content: block.textContent.trim(),
+            type: block.classList.contains("work")
+              ? "work"
+              : block.classList.contains("lecture")
+                ? "lecture"
+                : block.classList.contains("commute")
+                  ? "commute"
+                  : "",
+            top: block.style.top,
+            height: block.style.height,
+          });
+        });
+        localStorage.setItem("timeSchedule", JSON.stringify(data));
+        const toast = document.createElement("div");
+        toast.className =
+          "fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded shadow-lg z-50";
+        toast.textContent = "保存成功，即将进入下一步...";
+        document.body.appendChild(toast);
+        // 模拟跳转延迟
+        setTimeout(() => {
+          // 这里可以替换为实际的下一步页面URL
+          window.location.href = "#next-step";
+        }, 2000);
+      });
+    // 页面加载时恢复草稿数据
+    loadDraft();
+  });
+  // 添加点击事件监听器到每个课程块
+  document.querySelectorAll('.time-block').forEach(block => {
+    block.addEventListener('click', function() {
+      const currentText = this.textContent.trim();
+      const newText = prompt('请输入新的课程名称：', currentText);
+      if (newText !== null && newText.trim() !== '') {
+        this.textContent = newText.trim();
+      }
+    });
+  });
+});
+</script>
+<script>
+// 时间块就地编辑功能（保留）
+document.querySelectorAll(".time-block").forEach((block) => {
+  block.addEventListener("click", function(e) {
+    e.stopPropagation();
+    if (block.querySelector('input')) return;
+    const current = block.textContent.trim();
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = current;
+    input.className = 'w-full h-full px-1 py-0 border border-blue-300 rounded focus:outline-none';
+    block.textContent = '';
+    block.appendChild(input);
+    input.focus();
+    function save() {
+      const val = input.value.trim();
+      block.textContent = val === '' ? current : val;
+    }
+    input.addEventListener('blur', save);
+    input.addEventListener('keydown', function(ev) {
+      if (ev.key === 'Enter') input.blur();
+      if (ev.key === 'Escape') block.textContent = current;
+    });
+  });
+});
+
+// 自定义时间表操作列：编辑和删除
+function updateCustomTableOps() {
+  document.querySelectorAll('tbody tr').forEach(tr => {
+    const editBtn = tr.querySelector('.ri-edit-line')?.closest('button');
+    const deleteBtn = tr.querySelector('.ri-delete-bin-line')?.closest('button');
+    if (editBtn && !editBtn._bindEdit) {
+      editBtn._bindEdit = true;
+      editBtn.addEventListener('click', function() {
+        if (tr.classList.contains('editing')) return;
+        tr.classList.add('editing');
+        const tds = tr.querySelectorAll('td');
+        for (let i = 0; i < tds.length - 1; i++) {
+          // 活动类型列特殊处理
+          if (i === 3) {
+            const span = tds[i].querySelector('span');
+            const val = span ? span.textContent.trim() : tds[i].textContent.trim();
+            tds[i].innerHTML = `<input type="text" value="${val}" class="border px-1 py-0 rounded w-full" />`;
+          } else {
+            const text = tds[i].textContent.trim();
+            tds[i].innerHTML = `<input type="text" value="${text}" class="border px-1 py-0 rounded w-full" />`;
+          }
+        }
+        // 编辑按钮变保存
+        editBtn.innerHTML = '<div class="w-4 h-4 flex items-center justify-center"><i class="ri-save-line"></i></div>';
+        // 保存功能
+        const saveHandler = function() {
+          for (let i = 0; i < tds.length - 1; i++) {
+            const input = tds[i].querySelector('input');
+            if (input) {
+              if (i === 3) {
+                // 活动类型列恢复为span
+                tds[i].innerHTML = `<span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800">${input.value.trim()}</span>`;
+              } else {
+                tds[i].innerText = input.value.trim();
+              }
+            }
+          }
+          tr.classList.remove('editing');
+          editBtn.innerHTML = '<div class="w-4 h-4 flex items-center justify-center"><i class="ri-edit-line"></i></div>';
+          editBtn.removeEventListener('click', saveHandler);
+          updateCustomTableOps();
+        };
+        editBtn.removeEventListener('click', saveHandler);
+        editBtn.addEventListener('click', saveHandler);
+      });
+    }
+    if (deleteBtn && !deleteBtn._bindDelete) {
+      deleteBtn._bindDelete = true;
+      deleteBtn.addEventListener('click', function() {
+        if (confirm('确定要删除这条记录吗？')) {
+          tr.remove();
+        }
+      });
+    }
+  });
+}
+document.addEventListener('DOMContentLoaded', updateCustomTableOps);
+  // 底部重置按钮点击事件
+  document.getElementById('reset-btn').addEventListener('click', function() {
+    // 清空所有静态课表内容（不移除方框）
+    document.querySelectorAll('.time-block').forEach((block) => { block.textContent = ""; });
+    // 清空自定义时间表tbody内容
+    const customTableBody = document.getElementById('custom-table-body');
+    if (customTableBody) customTableBody.innerHTML = '';
+    // 清除本地存储
+    localStorage.removeItem("timeSchedule");
+    // 可选：弹出提示
+    const toast = document.createElement("div");
+    toast.className = "fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded shadow-lg z-50 flex items-center";
+    toast.innerHTML = `<i class="ri-check-line mr-2"></i><span>已重置所有内容</span>`;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2000);
+  });
+</script>
+</body>
+</html>

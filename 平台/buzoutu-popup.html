@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI有氧运动陪练</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+        }
+
+        .recipe-modal {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 0;
+            width: 100%;
+            max-width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: none;
+            border: none;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 32px;
+            cursor: pointer;
+            color: #666;
+            z-index: 10;
+            background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(248,249,250,0.9));
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .close-btn:hover {
+            transform: scale(1.1);
+            background: linear-gradient(135deg, #ff6b6b, #ff5252);
+            color: white;
+        }
+
+        .carousel-header {
+            padding: 30px 30px 20px;
+            text-align: center;
+            border-bottom: 2px solid #e9ecef;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            position: relative;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .carousel-header h2 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .carousel-header .step-indicator {
+            margin-top: 12px;
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .carousel-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background: #f8f9fa;
+        }
+
+        .carousel-wrapper {
+            display: flex;
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            height: 100%;
+        }
+
+        .step-slide {
+            min-width: 100%;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .step-image-container {
+            width: 90%;
+            aspect-ratio: 4 / 3;
+            position: relative;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .step-image:hover {
+            transform: scale(1.05);
+        }
+
+        .voice-btn {
+            position: absolute;
+            bottom: 25px;
+            right: 25px;
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 65px;
+            height: 65px;
+            cursor: pointer;
+            font-size: 24px;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.35);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .voice-btn:hover {
+            transform: scale(1.15) rotate(10deg);
+            box-shadow: 0 12px 35px rgba(255, 107, 107, 0.5);
+        }
+
+        .step-text {
+            padding: 0;
+            background: none;
+            border-top: none;
+            text-align: center;
+        }
+
+        .step-text h3 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .step-text p {
+            display: block;
+            max-width: 90%;
+            margin: 10px auto 0;
+            color: #5a6c7d;
+            line-height: 1.6;
+            font-size: 16px;
+        }
+
+        .carousel-nav {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.9));
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            cursor: pointer;
+            font-size: 36px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .carousel-nav:hover {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .carousel-nav.next {
+            left: auto;
+            right: 20px;
+        }
+
+        .carousel-indicators {
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-top: 1px solid #e9ecef;
+        }
+
+        .indicator {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ddd, #ccc);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .indicator:hover {
+            transform: scale(1.3);
+            box-shadow: 0 6px 18px rgba(102, 126, 234, 0.5);
+        }
+
+        .indicator.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+        }
+
+        .voice-overlay {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.9), rgba(44, 62, 80, 0.9));
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            z-index: 9999;
+            font-size: 16px;
+            line-height: 1.5;
+            max-width: 80%;
+            text-align: left;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="recipe-modal">
+        <button class="close-btn" onclick="closeModal()">×</button>
+        
+        <div class="carousel-header">
+            <h2>早餐制作步骤</h2>
+            <div class="step-indicator">
+                步骤 <span id="current-step">1</span> / <span id="total-steps">5</span>
+            </div>
+        </div>
+
+        <div class="carousel-container">
+            <div class="carousel-wrapper" id="carousel-wrapper">
+                <!-- Slides will be injected by JavaScript -->
+            </div>
+            
+            <button class="carousel-nav prev" onclick="changeStep(-1)">‹</button>
+            <button class="carousel-nav next" onclick="changeStep(1)">›</button>
+        </div>
+
+        <div class="carousel-indicators" id="carousel-indicators">
+            <!-- Indicators will be injected by JavaScript -->
+        </div>
+            </div>
+            
+    <div class="voice-overlay" id="voice-overlay" style="display: none;">
+        <span id="voice-text"></span>
+    </div>
+
+    <script>
+        const stepData = [
+            {
+                image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&h=600&fit=crop',
+                title: '准备食材',
+                voice: '第一步：准备新鲜玉米和鸡蛋，清洗干净备用。选择饱满的玉米和新鲜的鸡蛋，营养价值更高。'
+            },
+            {
+                image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=800&h=600&fit=crop',
+                title: '煮玉米',
+                voice: '第二步：水开后放入玉米，煮15到20分钟至软糯。可以加入少量盐调味，增加口感。'
+            },
+            {
+                image: 'https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=800&h=600&fit=crop',
+                title: '煮鸡蛋',
+                voice: '第三步：鸡蛋冷水下锅，水开后煮8分钟。这样煮出的鸡蛋嫩滑不老，营养不流失。'
+            },
+            {
+                image: 'https://images.unsplash.com/photo-1517686469429-8bdb88b9f907?w=800&h=600&fit=crop',
+                title: '鸡蛋降温',
+                voice: '第四步：煮好的鸡蛋立即放入冷水中降温。这样可以防止蛋黄变黑，也便于剥壳。'
+            },
+            {
+                image: 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=800&h=600&fit=crop',
+                title: '完成装盘',
+                voice: '第五步：将煮好的玉米和鸡蛋装盘，营养丰富的早餐就完成了！享受健康美味的一餐吧。'
+            }
+        ];
+
+        let currentStepIndex = 0;
+        let currentUtterance = null;
+        let isPlaying = false;
+
+        const wrapper = document.getElementById('carousel-wrapper');
+        const indicatorsContainer = document.getElementById('carousel-indicators');
+        const totalStepsSpan = document.getElementById('total-steps');
+
+        function initializeCarousel() {
+            totalStepsSpan.textContent = stepData.length;
+
+            wrapper.innerHTML = stepData.map((step, index) => `
+                <div class="step-slide">
+                    <div class="step-image-container">
+                        <img src="${step.image}" alt="${step.title}" class="step-image" onerror="this.src='https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=800&h=600&fit=crop'">
+                        <button class="voice-btn" onclick="toggleVoice(${index})">🔊</button>
+                    </div>
+                    <div class="step-text">
+                        <h3>${step.title}</h3>
+                        <p>${step.voice}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            indicatorsContainer.innerHTML = stepData.map((_, index) => 
+                `<div class="indicator ${index === 0 ? 'active' : ''}" onclick="goToStep(${index})"></div>`
+            ).join('');
+        }
+
+        function updateCarousel() {
+            wrapper.style.transform = `translateX(-${currentStepIndex * 100}%)`;
+            
+            document.getElementById('current-step').textContent = currentStepIndex + 1;
+            
+            document.querySelectorAll('.indicator').forEach((indicator, index) => {
+                indicator.classList.toggle('active', index === currentStepIndex);
+            });
+        }
+
+        window.changeStep = function(direction) {
+            currentStepIndex = (currentStepIndex + direction + stepData.length) % stepData.length;
+            updateCarousel();
+        };
+
+        window.goToStep = function(index) {
+            currentStepIndex = index;
+            updateCarousel();
+        };
+
+        window.toggleVoice = function(index) {
+            const voiceText = stepData[index].voice;
+            const voiceBtn = document.querySelectorAll('.voice-btn')[index];
+
+            if (isPlaying && currentStepIndex === index) {
+                stopVoice();
+                return;
+            }
+
+            if (isPlaying) {
+                stopVoice();
+            }
+
+            startVoice(index, voiceText, voiceBtn);
+        };
+
+        function startVoice(index, voiceText, btn) {
+            currentStepIndex = index;
+            isPlaying = true;
+
+            showVoiceOverlay(voiceText);
+
+            currentUtterance = new SpeechSynthesisUtterance(voiceText);
+            currentUtterance.lang = 'zh-CN';
+            currentUtterance.onend = () => stopVoice();
+            currentUtterance.onerror = () => stopVoice();
+
+            speechSynthesis.speak(currentUtterance);
+        }
+
+        function stopVoice() {
+            hideVoiceOverlay();
+            speechSynthesis.cancel();
+            isPlaying = false;
+            currentUtterance = null;
+        }
+
+        function showVoiceOverlay(text) {
+            document.getElementById('voice-text').innerHTML = `🎙️ <strong>语音指导：</strong> ${text}`;
+            document.getElementById('voice-overlay').style.display = 'flex';
+        }
+
+        function hideVoiceOverlay() {
+            document.getElementById('voice-overlay').style.display = 'none';
+        }
+
+        window.closeModal = function() {
+            stopVoice();
+            // Check if running inside an iframe
+            if (window.self !== window.top) {
+                // Send a message to the parent window to close the modal
+                window.parent.postMessage('close-steps-popup', '*');
+            } else {
+                // Fallback for when the page is opened directly
+                window.close();
+                // Or show an alert if window.close() doesn't work
+                console.log("Attempted to close window.");
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', initializeCarousel);
+    </script>
+</body>
+</html>

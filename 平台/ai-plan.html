@@ -1,0 +1,620 @@
+﻿<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 健康方案</title>
+    <link rel="stylesheet" href="ai.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+</head>
+
+<body>
+
+    <div class="chat-container">
+        <div class="chat-main" style="position:relative;">
+            <button onclick="window.location.href='课表.html'"
+                    style="position:absolute;top:20px;right:24px;width:200px;padding:11px 0;background:linear-gradient(90deg,#3b82f6 0%,#6366f1 100%);color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:500;box-shadow:0 2px 8px rgba(59,130,246,.10);display:flex;align-items:center;justify-content:center;z-index:10;transition:background 0.2s;cursor:pointer;">
+                <i class="material-icons" style="vertical-align:middle;margin-right:8px;font-size:20px;">event_note</i>
+                个人时间安排上传
+            </button>
+            <div class="message-history">
+                <div id="messages">
+                    <div class="message ai-message">
+                        <div class="avatar ai-avatar">
+                            <i class="material-icons">smart_toy</i>
+                        </div>
+                        <div class="message-content">你好！我是你的AI健康助理，请告诉我你的减肥目标，我会为你定制个性化方案。</div>
+                    </div>
+                </div>
+            </div>
+            <div class="options">
+                <div class="option-group">
+                    <button class="option-tag filled">
+                        <i class="material-icons">schedule</i>
+                        <span>7天</span>
+                    </button>
+                    <button class="option-tag">
+                        <i class="material-icons">schedule</i>
+                        <span>一个月</span>
+                    </button>
+                    <button class="option-tag">
+                        <i class="material-icons">schedule</i>
+                        <span>三个月</span>
+                    </button>
+                </div>
+                <div class="option-group">
+                    <button class="option-tag filled">
+                        <i class="material-icons">restaurant</i>
+                        <span>饮食计划</span>
+                    </button>
+                    <button class="option-tag">
+                        <i class="material-icons">directions_run</i>
+                        <span>运动计划</span>
+                    </button>
+                    <button class="option-tag">
+                        <i class="material-icons">local_hospital</i>
+                        <span>医学建议</span>
+                    </button>
+                </div>
+                <div class="option-group">
+                    <button class="option-tag filled">
+                        <i class="material-icons">school</i>
+                        <span>大学生</span>
+                    </button>
+                    <button class="option-tag">
+                        <i class="material-icons">work</i>
+                        <span>职场人士</span>
+                    </button>
+                    <button class="option-tag">
+                        <i class="material-icons">home</i>
+                        <span>自由职业</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="chat-input">
+                <input type="text" placeholder="请输入您的目标...">
+                <button class="send-btn" onclick="sendMessage()">
+                    <i class="material-icons" style="margin-right: 4px;">send</i>
+                    发送
+                </button>
+                <button class="test-btn" onclick="startVoiceCall()">
+                    <i class="material-icons" style="margin-right: 4px;">phone</i>
+                    语音通话
+                </button>
+            </div>
+        </div>
+        <div class="preview-panel">
+            <div class="panel-header">
+                <!-- 标题将动态更新 -->
+            </div>
+            <div class="panel-content">
+                <div class="info-card">
+                    <div class="info-card-title">
+                        <i class="material-icons">info</i>
+                        等待生成方案
+                    </div>
+                    <div class="info-card-content">
+                        请输入您的目标，AI将为您生成个性化的健康方案。
+                    </div>
+                </div>
+                <!-- 修改为可滚动的方案容器 -->
+                <div id="plan-content" class="plan-content scrollable-content"></div>
+            </div>
+            <button class="save-plan-btn" onclick="checkLoginAndSave()">
+                <i class="material-icons">save</i>
+                保存方案
+            </button>
+        </div>
+    </div>
+    <script>
+        // 检查用户登录状态
+        const isLoggedIn = sessionStorage.getItem('isLoggedIn') === 'true';
+        const user = sessionStorage.getItem('user') ? JSON.parse(sessionStorage.getItem('user')) : null;
+        const avatarPath = sessionStorage.getItem('avatarPath');
+        var username = user ? user.id : null;
+        // AI 聊天功能
+        //     function addMessage(content, isUser = false, isError = false) {
+        //         const messageHistory = document.querySelector('.message-history');
+        //         const messageDiv = document.createElement('div');
+        //         messageDiv.className = `message ${isUser ? 'user-message' : 'ai-message'}`;
+
+        //         let avatarContent;
+        //         if (isUser) {
+        //             const user = sessionStorage.getItem('user') ? JSON.parse(sessionStorage.getItem('user')) : null;
+        //             if (user && avatarPath ) {
+        //                 const correctedAvatarPath = 'python/' + avatarPath.replace(/\\/g, '/');
+        //                 console.log("头像路径：", correctedAvatarPath);
+        //                 avatarContent = `<img src="${correctedAvatarPath}" alt="用户头像" class="user-avatar-img">`;
+        //             } else {
+        //                 avatarContent = `<img src="Initial avatar.jpg" alt="用户初始头像" class="user-avatar-img">`;
+        //             }
+        //         } else {
+        //             avatarContent = `<i class="material-icons">smart_toy</i>`;
+        //         }
+
+        //         const messageContent = `
+        //     <div class="avatar ${isUser ? 'user-avatar' : 'ai-avatar'}">
+        //         ${avatarContent}
+        //     </div>
+        //     <div class="message-content" ${isError ? 'style="background: #ffebee; color: #c62828;"' : ''}>${content}</div>
+        // `;
+        //     messageDiv.innerHTML = messageContent;
+        //     messageHistory.appendChild(messageDiv);
+        //     messageHistory.scrollTop = messageHistory.scrollHeight;
+        // }
+        function addMessage(content, isUser = false, isError = false) {
+            const messageHistory = document.querySelector('.message-history');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'ai-message'}`;
+
+            let avatarContent;
+            if (isUser) {
+                const user = sessionStorage.getItem('user') ? JSON.parse(sessionStorage.getItem('user')) : null;
+                const avatarPath = sessionStorage.getItem('avatarPath');
+                if (user && avatarPath) {
+                    const correctedAvatarPath = 'python/' + avatarPath.replace(/\\/g, '/');
+                    console.log("头像路径：", correctedAvatarPath);
+                    avatarContent = `<img src="${correctedAvatarPath}" alt="用户头像" class="user-avatar-img">`;
+                } else {
+                    avatarContent = `<img src="Initial avatar.jpg" alt="用户初始头像" class="user-avatar-img">`;
+                }
+            } else {
+                avatarContent = `<i class="material-icons">smart_toy</i>`;
+            }
+
+            // const messageContent = `
+            //     <div class="avatar ${isUser ? 'user-avatar' : 'ai-avatar'}">
+            //         ${avatarContent}
+            //     </div>
+            //     <div class="message-content" ${isError ? 'style="background: #ffebee; color: #c62828;"' : ''}>${content}</div>
+            // `;
+            let messageStyle = '';
+            if (content === '方案已成功保存到您的账户') {
+                messageStyle = 'style="background: #e8f5e9; color: #2e7d32;"';
+            } else if (isError) {
+                messageStyle = 'style="background: #ffebee; color: #c62828;"';
+            }
+            const messageContent = `
+            <div class="avatar ${isUser ? 'user-avatar' : 'ai-avatar'}">
+                ${avatarContent}
+            </div>
+            <div class="message-content" ${messageStyle}>${content}</div>
+        `;
+
+            messageDiv.innerHTML = messageContent;
+
+            const copyButton = document.createElement('button');
+            copyButton.innerHTML = '<i class="material-icons">content_copy</i>';
+            copyButton.classList.add('copy-button');
+            copyButton.setAttribute('title', '复制');
+            copyButton.addEventListener('click', () => {
+                const textToCopy = content;
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    console.log('复制成功');
+                }).catch((error) => {
+                    console.error('复制失败:', error);
+                });
+            });
+            const messageContentDiv = messageDiv.querySelector('.message-content');
+            messageContentDiv.appendChild(copyButton);
+
+            messageHistory.appendChild(messageDiv);
+            messageHistory.scrollTop = messageHistory.scrollHeight;
+        }
+        function showTypingIndicator() {
+            const messageHistory = document.querySelector('.message-history');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message ai-message typing-indicator';
+            typingDiv.innerHTML = `
+                            <div class="avatar ai-avatar">
+                                <i class="material-icons">smart_toy</i>
+                            </div>
+                            <div class="message-content" style="color: #5F9F9F;font-weight: bold;font-family: 'Arial Rounded MT Bold'">正在动用我的小机械脑袋(●’◡’●)ﾉ ヾ......</div>
+                    `;
+            messageHistory.appendChild(typingDiv);
+            messageHistory.scrollTop = messageHistory.scrollHeight;
+            return typingDiv;
+        }
+
+        // 测试连接功能
+        async function testDoubaoConnection() {
+            const typingIndicator = showTypingIndicator();
+            const apiUrl = 'https://www.kexuejainfeila.cn:3001/api/chat';
+            try {
+                console.log('发送测试请求...');
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: "测试连接：请回复一个简单的问候。"
+                    })
+                });
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('服务器错误响应:', errorText);
+                    throw new Error(`服务器返回错误: ${response.status} ${response.statusText}`);
+                }
+                const data = await response.json();
+                console.log('响应数据:', data);
+                if (data.error) {
+                    throw new Error(`服务器错误: ${data.message}`);
+                }
+                typingIndicator.remove();
+                // addMessage('连接测试成功：服务器正常运行');
+                addMessage('太好啦，我是你的助理，等不急听你想要的计划了╰(●’◡’●)╮');
+            } catch (error) {
+                console.error('连接测试失败:', error);
+                console.log('错误详情:', {
+                    message: error.message,
+                    stack: error.stack
+                });
+                typingIndicator && typingIndicator.remove();
+                addMessage(`连接失败: ${error.message}`, false, true);
+            }
+        }
+
+        // 语音通话功能
+        function startVoiceCall() {
+            // 跳转到语音通话页面
+            window.location.href = 'voice-call.html';
+        }
+
+        let lastAIResponse = "";
+
+        async function sendMessage() {
+            const input = document.querySelector('.chat-input input');
+            const message = input.value.trim();
+            if (!message) {
+                addMessage('请输入您的目标', false, true);
+                return;
+            }
+            addMessage(message, true);
+            input.value = '';
+            const typingIndicator = showTypingIndicator();
+            const apiUrl = 'https://www.kexuejainfeila.cn:3001/api/chat';
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        username: username
+                    })
+                });
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('服务器错误响应:', errorText);
+                    throw new Error(`服务器返回错误: ${response.status} ${response.statusText}`);
+                }
+                const data = await response.json();
+                console.log('收到响应:', data);
+                if (data.error) {
+                    throw new Error(data.message || '服务器错误');
+                }
+                typingIndicator.remove();
+
+                // 存储最后一条AI回复
+                lastAIResponse = data.response;
+                addMessage(lastAIResponse || '无响应内容');
+
+                // 更新方案预览面板
+                updatePlanPanel(lastAIResponse);
+
+            } catch (error) {
+                console.error('发送消息失败:', error);
+                typingIndicator.remove();
+                addMessage(`发送失败: ${error.message}`, false, true);
+            }
+        }
+
+
+        //         async function sendMessage() {
+        //     const input = document.querySelector('.chat-input input');
+        //     const message = input.value.trim();
+        //     if (!message) {
+        //         addMessage('请输入您的目标', false, true);
+        //         return;
+        //     }
+        //     addMessage(message, true);
+        //     input.value = '';
+        //     const typingIndicator = showTypingIndicator();
+        //     const apiUrl = 'https://www.kexuejainfeila.cn:3001/api/chat';
+        //     try {
+        //         const response = await fetch(apiUrl, {
+        //             method: 'POST',
+        //             headers: {
+        //                 'Content-Type': 'application/json'
+        //             },
+        //             body: JSON.stringify({
+        //                 message: message,
+        //                 username: username
+        //             })
+        //         });
+        //         if (!response.ok) {
+        //             const errorText = await response.text();
+        //             console.error('服务器错误响应:', errorText);
+        //             throw new Error(`服务器返回错误: ${response.status} ${response.statusText}`);
+        //         }
+        //         const data = await response.json();
+        //         console.log('收到响应:', data);
+        //         if (data.error) {
+        //             throw new Error(data.message || '服务器错误');
+        //         }
+        //         typingIndicator.remove();
+
+        //         // 存储最后一条AI回复
+        //         lastAIResponse = data.response;
+        //         addMessage(lastAIResponse || '无响应内容');
+
+        //         // 更新方案预览面板
+        //         updatePlanPanel(lastAIResponse);
+
+        //     } catch (error) {
+        //         console.error('发送消息失败:', error);
+        //         typingIndicator.remove();
+        //         addMessage(`发送失败: ${error.message}`, false, true);
+        //     }
+        // }
+
+        // function addMessage(message, isUser = false, isError = false) {
+        //     const messageHistory = document.querySelector('.message-history #messages');
+        //     const messageElement = document.createElement('div');
+        //     messageElement.classList.add('message');
+        //     if (isUser) {
+        //         messageElement.classList.add('user-message');
+        //     }
+        //     if (isError) {
+        //         messageElement.classList.add('error-message');
+        //     }
+
+        //     let avatarContent;
+        //     if (isUser) {
+        //         const user = sessionStorage.getItem('user') ? JSON.parse(sessionStorage.getItem('user')) : null;
+        //         const avatarPath = sessionStorage.getItem('avatarPath');
+        //         if (user && avatarPath) {
+        //             const correctedAvatarPath = 'python/' + avatarPath.replace(/\\/g, '/');
+        //             console.log("头像路径：", correctedAvatarPath);
+        //             avatarContent = `<img src="${correctedAvatarPath}" alt="用户头像" class="user-avatar-img">`;
+        //         } else {
+        //             avatarContent = `<img src="Initial avatar.jpg" alt="用户初始头像" class="user-avatar-img">`;
+        //         }
+        //     } else {
+        //         avatarContent = `<i class="material-icons">smart_toy</i>`;
+        //     }
+
+        //     const avatarDiv = document.createElement('div');
+        //     avatarDiv.className = `avatar ${isUser ? 'user-avatar' : 'ai-avatar'}`;
+        //     avatarDiv.innerHTML = avatarContent;
+        //     messageElement.appendChild(avatarDiv);
+
+        //     const contentDiv = document.createElement('div');
+        //     contentDiv.className = 'message-content';
+        //     if (isError) {
+        //         contentDiv.style.background = '#ffebee';
+        //         contentDiv.style.color = '#c62828';
+        //     }
+
+        //     // 解析消息内容，处理标题
+        //     const lines = message.split('\n');
+        //     lines.forEach(line => {
+        //         let element;
+        //         // 去除 ** 和 -
+        //         line = line.replace(/\*\*|- /g, '');
+        //         // 识别主标题，根据示例，包含“第X - X天”的为主标题
+        //         if (/第\d+ - \d+天/.test(line)) {
+        //             element = document.createElement('h2');
+        //             element.textContent = line;
+        //             element.style.fontWeight = 'bold';
+        //             element.style.fontSize = '1.5rem';
+        //             element.style.color = 'rgb(59, 130, 246)';
+        //         // 识别副标题，根据示例，“推荐食物：”为副标题
+        //         } else if (line.includes('推荐食物：')) {
+        //             element = document.createElement('h3');
+        //             element.textContent = line;
+        //             element.style.fontWeight = 'bold';
+        //             element.style.fontSize = '1.2rem';
+        //             element.style.color = 'rgb(59, 130, 246)';
+        //         } else {
+        //             // 普通文本
+        //             element = document.createElement('p');
+        //             element.textContent = line;
+        //         }
+        //         contentDiv.appendChild(element);
+        //     });
+
+        //     messageElement.appendChild(contentDiv);
+        //     messageHistory.appendChild(messageElement);
+        //     messageHistory.scrollTop = messageHistory.scrollHeight;
+        // }
+        function updatePlanPanel(aiResponse) {
+            const panelHeader = document.querySelector('.panel-header');
+            const planContent = document.getElementById('plan-content');
+            const infoCard = document.querySelector('.info-card');
+
+            // 更新标题
+            panelHeader.textContent = `健康方案 - ${new Date().toLocaleDateString()}`;
+
+            // 隐藏等待提示
+            if (infoCard) infoCard.style.display = 'none';
+
+            // 格式化AI回复内容
+            const formattedContent = aiResponse
+                .replace(/\n/g, '<br>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+            // 更新可滚动区域内容
+            planContent.innerHTML = `
+                        <div class="plan-section">
+                            <div class="info-card-title">
+                                <i class="material-icons">assignment</i>
+                                <span>AI生成方案</span>
+                            </div>
+                            <div class="plan-text">${formattedContent}</div>
+                        </div>
+                    `;
+
+            planContent.scrollTop = 0;
+        }
+
+        let isRequestInProgress = false;
+        function checkLoginAndSave() {
+            if (!isLoggedIn) {
+                const planContent = document.querySelector('.plan-content').innerHTML;
+                const planTitle = document.querySelector('.panel-header').textContent.trim();
+
+                sessionStorage.setItem('savedPlanTitle', planTitle);
+                sessionStorage.setItem('savedPlanContent', planContent);
+                sessionStorage.setItem('returnUrl', window.location.href);
+
+                window.location.href = 'login.html';
+            } else {
+                savePlan();
+            }
+        }
+
+        let currentUser = JSON.parse(sessionStorage.getItem('user'));
+        const userName2 = currentUser?.id;
+        console.log("当前获取到的id:", userName2);
+        async function savePlan() {
+            if (isRequestInProgress) {
+                addMessage('请求正在处理中，请稍候...', false, true);
+                return;
+            }
+            isRequestInProgress = true;
+            const planContent = document.querySelector('.plan-content').innerHTML;
+            const planTitle = document.querySelector('.panel-header').textContent.trim();
+
+            if (planTitle === '等待生成方案') {
+                addMessage('请先生成方案后再保存', false, true);
+                isRequestInProgress = false;
+                return;
+            }
+
+            try {
+                const cleanedContent = planContent.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '');
+
+                const response = await fetch('https://www.kexuejainfeila.cn:3001/api/save-plan', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        title: planTitle,
+                        content: cleanedContent,
+                        id: userName2
+                    })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    addMessage('方案已成功保存到您的账户', false);
+                    oo();
+                } else {
+                    addMessage(data.message || '保存方案失败', false, true);
+                }
+            } catch (error) {
+                console.error('保存方案失败:', error);
+                addMessage('保存方案失败: ' + error.message, false, true);
+            } finally {
+                isRequestInProgress = false;
+            }
+        }
+
+        document.querySelectorAll('.option-tag').forEach(tag => {
+            tag.addEventListener('click', () => {
+                const input = document.querySelector('.chat-input input');
+                const tagType = tag.getAttribute('data-type');
+                const tagIdentity = tag.getAttribute('data-identity');
+
+                const parentGroup = tag.closest('.option-group');
+                parentGroup.querySelectorAll('.option-tag').forEach(t => {
+                    t.classList.remove('active');
+                    t.style.background = 'transparent';
+                    t.style.color = 'rgb(110, 90, 240)';
+                });
+
+                tag.classList.add('active');
+                tag.style.background = 'rgb(110, 90, 240)';
+                tag.style.color = 'white';
+
+                const selectedTime = document.querySelector('.option-group:nth-child(1) .option-tag.active span');
+                const selectedPlan = document.querySelector('.option-group:nth-child(2) .option-tag.active span');
+                const selectedIdentity = document.querySelector('.option-group:nth-child(3) .option-tag.active span');
+
+                let inputText = '';
+
+                if (selectedTime) {
+                    inputText += selectedTime.textContent.trim();
+                }
+
+                if (selectedPlan) {
+                    inputText += (inputText ? '的' : '') + selectedPlan.textContent.trim();
+                }
+
+                if (selectedIdentity) {
+                    inputText = (selectedIdentity.textContent.trim() + '需要' + inputText).trim();
+                }
+
+                if (inputText) {
+                    input.value = inputText;
+                }
+
+                // 添加输入框获得焦点的动画效果
+                input.style.transition = 'all 0.3s ease';
+                input.style.boxShadow = '0 0 0 2px rgb(110, 90, 240)';
+                setTimeout(() => {
+                    input.style.boxShadow = 'none';
+                }, 500);
+            });
+        });
+        async function oo() {
+            try {
+                console.log('即将发送的用户id', username);
+                const response = await fetch('https://www.kexuejainfeila.cn:3002/api/split-plan', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${sessionStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({
+                        username: username
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                console.log('Check-in response:', data); // 处理响应数据
+            } catch (error) {
+                console.error('Check-in failed:', error); // 处理错误
+                console.warn('可能的原因：网络问题或链接不正确。请检查链接的合法性，并适当重试。');
+            }
+        }
+
+        // 更新保存按钮的点击事件
+        document.querySelector('.save-plan-btn').addEventListener('click', checkLoginAndSave);
+
+        document.addEventListener('keydown', function (event) {
+            if (event.keyCode === 13) {
+                const input = document.querySelector('.chat-input input');
+                const message = input.value.trim();
+                if (message) {
+                    event.preventDefault();
+                    sendMessage();
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

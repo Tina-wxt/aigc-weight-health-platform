@@ -1,0 +1,797 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日方案</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%; 
+            overflow: hidden; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #eee;
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+
+            .user-avatar img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover; 
+                display: block;
+            }
+
+        /* 运动和饮食项目样式 */
+        .meal-section, .exercise-section {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .meal-section:hover, .exercise-section:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+        }
+
+        .meal-header, .exercise-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .meal-icon, .exercise-icon {
+            font-size: 20px;
+            margin-right: 8px;
+        }
+
+        .meal-title, .exercise-title {
+            font-weight: bold;
+            color: #333;
+            margin-right: 8px;
+            min-width: 80px;
+        }
+
+        .meal-description, .exercise-description {
+            color: #666;
+            font-size: 14px;
+            flex: 1;
+            line-height: 1.4;
+        }
+
+        .meal-buttons, .exercise-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* 按钮样式 */
+        .ai-recipe-btn {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 100px;
+        }
+
+        .ai-recipe-btn:hover {
+            background: linear-gradient(135deg, #45a049, #3d8b40);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(76, 175, 80, 0.3);
+        }
+
+        .checkin-btn {
+            background: linear-gradient(135deg, #FFC107, #FF9800);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 60px;
+        }
+
+        .checkin-btn:hover {
+            background: linear-gradient(135deg, #FF9800, #F57C00);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(255, 193, 7, 0.3);
+        }
+
+        .checkin-btn.checked {
+            background: linear-gradient(135deg, #4CAF50, #45a049) !important;
+            color: white;
+            pointer-events: none;
+        }
+
+        .ai-trainer-btn {
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 80px;
+        }
+
+        .ai-trainer-btn:hover {
+            background: linear-gradient(135deg, #1976D2, #1565C0);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(33, 150, 243, 0.3);
+        }
+
+        .exercise-checkin-btn {
+            background: linear-gradient(135deg, #FFC107, #FF9800);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 60px;
+        }
+
+        .exercise-checkin-btn:hover {
+            background: linear-gradient(135deg, #FF9800, #F57C00);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(255, 193, 7, 0.3);
+        }
+
+        .exercise-checkin-btn.checked {
+            background: linear-gradient(135deg, #4CAF50, #45a049) !important;
+            color: white;
+            pointer-events: none;
+        }
+
+        /* 已完成任务的按钮样式 */
+        .exercise-checkin-btn.completed,
+        .checkin-btn.completed {
+            background: linear-gradient(135deg, #4CAF50, #45a049) !important;
+            color: white;
+            pointer-events: none;
+            position: relative;
+        }
+
+        .exercise-checkin-btn.completed::after,
+        .checkin-btn.completed::after {
+            content: '✓';
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* 上传模态窗口样式 */
+        .upload-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .upload-modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        .upload-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .upload-title {
+            color: #333;
+            font-size: 24px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .upload-subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: #fafafa;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f0f8ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #e3f2fd;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: #ddd;
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .image-preview {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .feeling-input {
+            width: 100%;
+            min-height: 100px;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: vertical;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+        }
+
+        .feeling-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .upload-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .upload-submit-btn {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            max-width: 150px;
+        }
+
+        .upload-submit-btn:hover {
+            background: linear-gradient(135deg, #45a049, #3d8b40);
+            transform: translateY(-1px);
+        }
+
+        .upload-cancel-btn {
+            background: #f8f9fa;
+            color: #666;
+            border: 2px solid #e9ecef;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            max-width: 150px;
+        }
+
+        .upload-cancel-btn:hover {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        /* 通知动画 */
+        @keyframes slideInRight {
+            from { 
+                transform: translateX(100%); 
+                opacity: 0; 
+            }
+            to { 
+                transform: translateX(0); 
+                opacity: 1; 
+            }
+        }
+
+        /* 任务完成状态显示样式 */
+        .task-completion-status {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .task-completion-status h3 {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .task-status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .task-status-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .task-status-item.completed {
+            border-color: #4CAF50;
+            background: #f1f8e9;
+        }
+
+        .task-status-item .task-icon {
+            font-size: 20px;
+            margin-right: 8px;
+        }
+
+        .task-status-item .task-name {
+            flex: 1;
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .task-status-item .task-status {
+            font-size: 12px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .task-status-item.completed .task-status {
+            color: #4CAF50;
+        }
+
+        .total-completion {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .total-label {
+            font-size: 14px;
+        }
+
+        .total-value {
+            font-size: 18px;
+        }
+    </style> 
+</head>
+<body>
+    <div class="container">
+        <div class="plan-section">
+            <div class="plan-header">
+                <h2>每日方案</h2>
+                <div class="header-right">
+                    <div class="user-info">
+                        <div class="user-avatar">
+                            <img src="Initial avatar.jpg" alt="用户头像" id="avatar">
+                        </div>
+                        <div class="user-details">
+                            <h1 id="user">用户名</h1>
+                        </div>
+                    </div>
+                    <span class="current-full-date" id="current-full-date">2025年3月24日</span>
+                </div>
+            </div>
+
+            <div class="plan-progress">
+                <div class="progress-text">方案进度</div>
+                <div class="progress-bar">
+                    <div class="progress" style="width: 76.67%"></div>
+                </div>
+                <div class="progress-count">23/30天</div>
+            </div>
+            <div class="today-tasks">
+                <h3>今日运动建议</h3>
+                <div id="login-tip-exercise" style="display: none; opacity: 0.7; color: gray;">今天还没有制定任务哦&#x1F62A</div>
+                <div class="task" id="exercise-tasks" style="display: block;">
+                </div>
+            </div>
+
+
+            <div class="diet-plan">
+                <h3>饮食指导</h3>
+                <div id="login-tip-diet" style="display: none; opacity: 0.7; color: gray;">今天还没有制定任务哦&#x1F62A</div>
+                <div class="diet-item" id="diet-items" style="display: block;">
+                </div>
+            </div>
+            
+            <!-- 任务完成状态显示 -->
+            <div class="task-completion-status">
+                <h3>任务完成状态</h3>
+                <div class="task-status-grid" id="task-status-grid">
+                    <!-- 动态生成任务状态 -->
+                </div>
+                <div class="total-completion">
+                    <span class="total-label">总完成度：</span>
+                    <span class="total-value" id="total-completion-value">0%</span>
+                </div>
+            </div>
+            <div class="check-in">
+                <h2>打卡记录</h2>
+                <div class="satisfaction-survey">
+                    <div class="rating">
+                        <div class="stars">
+                            <span class="star" data-rating="1">😢</span>
+                            <span class="star" data-rating="2">😔</span>
+                            <span class="star" data-rating="3">😐</span>
+                            <span class="star" data-rating="4">😊</span>
+                            <span class="star" data-rating="5">😄</span>
+                        </div>
+                        <span class="rating-text">今日心情</span>
+                    </div>
+                </div>
+                <div class="completion">
+                    <div class="completion-header">
+                        <label>任务完成度</label>
+                        <span class="completion-value">45%</span>
+                    </div>
+                    <div class="completion-bar">
+                        <div class="completion-progress" style="width: 0%"></div>
+                        <div class="completion-handle"></div>
+                    </div>
+                    <div class="completion-tips">
+                        <span class="tip-item">0%</span>
+                        <span class="tip-item">25%</span>
+                        <span class="tip-item">50%</span>
+                        <span class="tip-item">75%</span>
+                        <span class="tip-item">100%</span>
+                    </div>
+                </div>
+                <div class="notes">
+                    <textarea placeholder="记录今天的感想和收获..."></textarea>
+                </div>
+                <div class="button-group">
+                    <button class="submit-btn">提交打卡</button>
+                    <button class="publish-btn">发布打卡</button>
+                </div>
+            </div>
+
+            <div class="feedback-section">
+                <h2>意见收集</h2>
+                <div class="rating">
+                    <div class="stars" id="satisfaction-stars">
+                        <span class="star satisfaction-star" data-rating="5">★</span>
+                        <span class="star satisfaction-star" data-rating="4">★</span>
+                        <span class="star satisfaction-star" data-rating="3">★</span>
+                        <span class="star satisfaction-star" data-rating="2">★</span>
+                        <span class="star satisfaction-star" data-rating="1">★</span>
+                    </div>
+                    <span class="rating-text">今日方案星级打分</span>
+                </div>
+                <div class="mood">
+                    <label>对工作/学习的影响</label>
+                    <select>
+                        <option value="none">无影响</option>
+                        <option value="positive">正面影响</option>
+                        <option value="negative">负面影响</option>
+                    </select>
+                </div>
+                <div class="satisfaction-survey">
+                    <textarea class="satisfaction-feedback" placeholder="记录一下方案的建议（建议都会有真人认真观看的哦📻）..."></textarea>
+                </div>
+                <div class="button-group">
+                    <button class="submit-suggestion-btn">提交建议</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧区域 -->
+        <div class="right-section">
+            <!-- 日历区域 -->
+            <div class="calendar-section">
+                <div class="calendar-header">
+                    <h2>打卡日历</h2>
+                    <div class="current-date">2025年3月</div>
+                </div>
+                <div class="calendar-nav">
+                    <button class="prev-year">
+                        << <button class="prev-month">
+                            < <div class="current-date">
+                </div>
+                <button class="next-month">></button>
+                <button class="next-year">>></button>
+            </div>
+            <div class="calendar">
+                <div class="weekdays">
+                    <div>日</div>
+                    <div>一</div>
+                    <div>二</div>
+                    <div>三</div>
+                    <div>四</div>
+                    <div>五</div>
+                    <div>六</div>
+                </div>
+                <div class="days"></div>
+            </div>
+        </div>
+
+        <!-- 数据统计 -->
+        <div class="statistics">
+            <h3>数据统计</h3>
+            <div class="stat-item">
+                <span>连续打卡</span>
+                <span>7天</span>
+            </div>
+            <div class="stat-item">
+                <span>完成打卡</span>
+                <span>23天</span>
+            </div>
+            <div class="stat-item">
+                <span>平均完成度</span>
+                <span>85%</span>
+            </div>
+        </div>
+
+        <!-- 趋势分析 -->
+        <div class="trend-analysis">
+            <h3>趋势分析</h3>
+            <div class="trend-chart">
+                <div class="chart-bars">
+                    <div class="bar" style="height: 60%"><span>周一</span></div>
+                    <div class="bar" style="height: 75%"><span>周二</span></div>
+                    <div class="bar" style="height: 45%"><span>周三</span></div>
+                    <div class="bar" style="height: 80%"><span>周四</span></div>
+                    <div class="bar" style="height: 90%"><span>周五</span></div>
+                    <div class="bar active" style="height: 100%"><span>周六</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 打卡人数统计 -->
+        <div class="check-in-stats">
+            <div class="check-in-count">
+                <div class="count-label">今日打卡</div>
+                <div class="count-number">128,547 人</div>
+            </div>
+            <div class="check-in-trend">
+                <div class="trend-label">趋势分析</div>
+                <div class="trend-bars">
+                    <div class="trend-bar" style="height: 60%"></div>
+                    <div class="trend-bar" style="height: 75%"></div>
+                    <div class="trend-bar" style="height: 45%"></div>
+                    <div class="trend-bar" style="height: 80%"></div>
+                    <div class="trend-bar" style="height: 90%"></div>
+                    <div class="trend-bar active" style="height: 100%"></div>
+                </div>
+                <div class="trend-labels">
+                    <span>周一</span>
+                    <span>周二</span>
+                    <span>周三</span>
+                    <span>周四</span>
+                    <span>周五</span>
+                    <span>周六</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 移动今日激励区域到这里 -->
+        <div class="daily-motivation">
+            <h2>今日激励</h2>
+            <div class="motivation-content">
+                <div class="motivation-icon">💪</div>
+                <div class="motivation-text">
+                    <p class="quote">"每一次坚持都是向目标迈进的一步"</p>
+                    <p class="author">- 今日格言</p>
+                </div>
+            </div>
+            <div class="motivation-stats">
+                <div class="stat">
+                    <span class="stat-icon">🎯</span>
+                    <span class="stat-value">距离目标还有 7 天</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-icon">🔥</span>
+                    <span class="stat-value">已燃烧 450 卡路里</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+    <div id="popupIframeWrapper" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; 
+    background:rgba(0,0,0,0.5); z-index:10000; justify-content:center; align-items:center;">
+        <div style="position:relative; width:90%; max-width:500px; height:80%; max-height:700px; 
+        background:#fff; border-radius:15px; box-shadow:0 10px 30px rgba(0,0,0,0.3); overflow:hidden;
+        animation: modalSlideIn 0.4s ease-out;">
+            <button onclick="closePopup()" style="position:absolute; top:15px; right:15px; width:30px; height:30px; 
+            border:none; background:transparent; font-size:20px; color:#999; cursor:pointer; z-index:10001;
+            display:flex; align-items:center; justify-content:center; border-radius:50%; transition:all 0.3s;">×</button>
+            <iframe id="popupIframe" src="" style="width:100%; height:100%; border:none; border-radius:15px;"></iframe>
+        </div>
+    </div>
+    <style>
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: scale(0.8) translateY(30px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        #popupIframeWrapper button:hover {
+            background: rgba(0,0,0,0.1);
+            color: #666;
+        }
+    </style>
+    <script>
+                 function closePopup() {
+             document.getElementById('popupIframeWrapper').style.display = 'none';
+             document.getElementById('popupIframe').src = '';
+         }
+         
+         // 显示弹窗时使用flex布局
+         function showPopup() {
+             const wrapper = document.getElementById('popupIframeWrapper');
+             wrapper.style.display = 'flex';
+         }
+        // 点击背景关闭弹窗
+        document.getElementById('popupIframeWrapper').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePopup();
+            }
+        });
+    </script>
+
+    <!-- 上传模态窗口 -->
+    <div id="uploadModal" class="upload-modal">
+        <div class="upload-modal-content">
+            <div class="upload-header">
+                <h2 id="uploadTitle" class="upload-title">📸 打卡上传</h2>
+                <p id="uploadSubtitle" class="upload-subtitle">上传您的照片，分享健康生活</p>
+            </div>
+            <div id="uploadArea" class="upload-area" onclick="document.getElementById('imageInput').click()">
+                <div class="upload-icon">📷</div>
+                <div class="upload-text">点击或拖拽图片到这里</div>
+                <div class="upload-hint">支持 JPG、PNG、GIF 格式，最大5MB</div>
+                <input type="file" id="imageInput" accept="image/*" style="display: none;">
+            </div>
+            <img id="imagePreview" class="image-preview" src="" alt="预览图片">
+            <textarea id="feelingInput" class="feeling-input" placeholder="分享一下您的感受吧~"></textarea>
+            <div class="upload-buttons">
+                <button id="uploadSubmitBtn" class="upload-submit-btn" onclick="handleUploadSubmit()">确认打卡</button>
+                <button id="uploadCancelBtn" class="upload-cancel-btn" onclick="closeUploadModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    
+    <script>
+        // 处理图片上传预览
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imagePreview = document.getElementById('imagePreview');
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 处理拖拽上传
+        const uploadArea = document.getElementById('uploadArea');
+        
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type.startsWith('image/')) {
+                    document.getElementById('imageInput').files = files;
+                    
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const imagePreview = document.getElementById('imagePreview');
+                        imagePreview.src = e.target.result;
+                        imagePreview.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    alert('请上传图片文件');
+                }
+            }
+        });
+
+        // 点击模态窗口背景关闭
+        document.getElementById('uploadModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeUploadModal();
+            }
+        });
+    </script>
+</body>
+
+</html>

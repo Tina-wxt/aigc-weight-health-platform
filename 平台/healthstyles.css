@@ -1,0 +1,349 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+    background-color: #f5f5f5;
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* 大图展示部分样式 */
+.plan-section {
+    background: white;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.plan-header {
+    position: relative;
+}
+
+.header-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.plan-header h2 {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    color: #333;
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.plan-header p {
+    position: absolute;
+    top: 60px;
+    left: 20px;
+    color: #666;
+    font-size: 14px;
+}
+
+.plan-actions {
+    padding: 16px 20px;
+    display: flex;
+    gap: 12px;
+    border-top: 1px solid #f0f0f0;
+}
+
+/* 卡片网格部分样式 */
+.plans-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    padding: 20px;
+}
+
+.plan-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.plan-card:hover {
+    background: #f8f9ff;
+    box-shadow: 0 4px 12px rgba(44, 90, 169, 0.15);
+    transform: translateY(-2px);
+}
+
+.plan-card:hover .plan-content h3 {
+    color: #2c5aa9;
+}
+
+.plan-image {
+    width: 100%;
+    height: 180px;
+    position: relative;
+    overflow: hidden;
+}
+
+.plan-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.plan-card:hover .plan-image img {
+    transform: scale(1.05);
+}
+
+.close-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    color: #666;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.plan-content {
+    padding: 16px;
+}
+
+.plan-content h3 {
+    font-size: 16px;
+    color: #333;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.plan-content p {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 16px;
+    line-height: 1.5;
+}
+
+.card-actions {
+    display: flex;
+    gap: 4%;
+    justify-content: center;
+}
+
+/* 按钮样式 */
+.btn-primary, .btn-secondary, .btn-danger {
+    width: 48%;
+    min-width: 120px;
+    padding: 10px 0;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: inline-block;
+    text-align: center;
+}
+
+.btn-primary {
+    background-color: #2c5aa9;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #224a8f;
+}
+
+.btn-secondary {
+    background-color: #4caf50;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background-color: #3d8b40;
+}
+
+.btn-danger {
+    background-color: #ff4d4f;
+    color: white;
+}
+
+.btn-danger:hover {
+    background-color: #f5222d;
+}
+
+/* 响应式设计 */
+@media (max-width: 992px) {
+    .plans-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .plans-grid {
+        grid-template-columns: 1fr;
+        padding: 10px;
+    }
+
+    .card-actions {
+        flex-direction: column;
+    }
+
+    button {
+        width: 100%;
+    }
+
+    .plan-header h2 {
+        font-size: 20px;
+    }
+
+    .plan-header p {
+        font-size: 12px;
+    }
+}
+
+/* 科学减肥指南卡片样式 */
+.health-guide-card {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    margin-top: 40px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.health-guide-card h2 {
+    color: #2c5aa9;
+    font-size: 24px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.guide-content {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+}
+
+.guide-section {
+    padding: 20px;
+    background: #f8f9ff;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.guide-section:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(44, 90, 169, 0.1);
+}
+
+.guide-section h3 {
+    color: #2c5aa9;
+    font-size: 18px;
+    margin-bottom: 16px;
+}
+
+.guide-section p {
+    color: #666;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+}
+
+.guide-section ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.guide-section ul li {
+    color: #666;
+    font-size: 14px;
+    line-height: 1.8;
+    padding-left: 20px;
+    position: relative;
+    margin-bottom: 8px;
+}
+
+.guide-section ul li::before {
+    content: "•";
+    color: #2c5aa9;
+    font-size: 18px;
+    position: absolute;
+    left: 0;
+    top: -2px;
+}
+
+.guide-tips {
+    grid-column: 1 / -1;
+    background: #fff8e6;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.tip-highlight {
+    color: #ff9800;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.guide-tips p {
+    color: #666;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* 响应式调整 */
+@media (max-width: 992px) {
+    .guide-content {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .guide-content {
+        grid-template-columns: 1fr;
+    }
+
+    .health-guide-card {
+        padding: 20px;
+    }
+
+    .guide-section {
+        padding: 15px;
+    }
+}
+
+.background-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('背景图1.jpg');
+    background-size: cover;
+    background-position: center;
+    opacity: 0.5; /* 设置透明度 */
+    z-index: -1; /* 确保背景图在内容后面 */
+}

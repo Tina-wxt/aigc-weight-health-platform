@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健康方案</title>
+    <link rel="stylesheet" href="healthstyles.css">
+</head>
+<body>
+    <div class="background-container"></div>
+    <div class="container">
+        <div class="plans-grid">
+            <!-- 健康食谱指南 -->
+            <div class="plan-card">
+                <div class="plan-image">
+                    <img src="健康食谱.jpg" alt="健康食谱">
+                </div>
+                <div class="plan-content">
+                    <h3>健康食谱指南</h3>
+                    <p>科学定制方案，营养均衡搭配，助您达到理想体重</p>
+                    <div class="card-actions">
+                        <button class="btn-primary" onclick="window.location.href='食谱轮播/食谱.html'">查看详情</button>
+                        <button class="btn-secondary" onclick="window.open('http://wjw.baoji.gov.cn/col2223/col2269/202403/P020241228641521653546.pdf', '_blank')">下载指南</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 科学运动方案 -->
+            <div class="plan-card">
+                <div class="plan-image">
+                    <img src="科学运动方案.jpg" alt="运动健身">
+                </div>
+                <div class="plan-content">
+                    <h3>科学运动方案</h3>
+                    <p>个性化运动计划，专业教练指导，让运动更有效</p>
+                    <div class="card-actions">
+                        <button class="btn-primary" onclick="window.location.href='运动轮播/运动.html'">查看详情</button>
+                        <button class="btn-secondary" onclick="openExerciseGuide()">下载指南</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 医学诊疗指南 -->
+            <div class="plan-card">
+                <div class="plan-image">
+                    <img src="医疗指南.jpg" alt="医疗保健">
+                </div>
+                <div class="plan-content">
+                    <h3>医学诊疗指南</h3>
+                    <p>专业医疗团队，科学诊疗方案，守护健康健康</p>
+                    <div class="card-actions">
+                        <button class="btn-primary" onclick="window.location.href='中医轮播/中医.html'">查看详情</button>
+                        <button class="btn-danger" onclick="openMedicalGuide()">下载指南</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!DOCTYPE html>
+        <html lang="zh-CN">
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>智能食谱助手</title>
+            <link rel="preconnect" href="https://fonts.googleapis.com" />
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+            <link
+              href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap"
+              rel="stylesheet"
+            />
+            <link
+              href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css"
+              rel="stylesheet"
+            />
+            <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+            <script>
+              tailwind.config = {
+                theme: {
+                  extend: {
+                    colors: {
+                      primary: "#4F46E5",
+                      secondary: "#10B981",
+                    },
+                    borderRadius: {
+                      none: "0px",
+                      sm: "4px",
+                      DEFAULT: "8px",
+                      md: "12px",
+                      lg: "16px",
+                      xl: "20px",
+                      "2xl": "24px",
+                      "3xl": "32px",
+                      full: "9999px",
+                      button: "8px",
+                    },
+                  },
+                },
+              };
+            </script>
+            <style>
+              :where([class^="ri-"])::before { content: "\f3c2"; }
+        
+              .content-card {
+                  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+                  transition: all 0.3s ease;
+              }
+        
+              .content-card:hover {
+                  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+              }
+        
+              .input-area {
+                  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
+              }
+        
+              .custom-scrollbar::-webkit-scrollbar {
+                  width: 6px;
+              }
+        
+              .custom-scrollbar::-webkit-scrollbar-track {
+                  background: #f1f1f1;
+                  border-radius: 10px;
+              }
+        
+              .custom-scrollbar::-webkit-scrollbar-thumb {
+                  background: #d1d5db;
+                  border-radius: 10px;
+              }
+        
+              .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+                  background: #9ca3af;
+              }
+        
+              .audio-button {
+                  transition: all 0.2s ease;
+              }
+        
+              .audio-button:hover {
+                  transform: scale(1.1);
+              }
+        
+              .audio-button:active {
+                  transform: scale(0.95);
+              }
+        
+              .upload-button {
+                  transition: all 0.2s ease;
+              }
+        
+              .upload-button:hover {
+                  background-color: #f3f4f6;
+              }
+            </style>
+          
+        
+            <!-- 主要内容区域 -->
+            <main class="flex-grow container mx-auto px-4 py-8 flex flex-col">
+              <!-- 内容展示区 -->
+              <div class="flex flex-col md:flex-row gap-6 mb-6">
+                <!-- 左侧卡片 - 图片展示 -->
+                <div
+                  class="content-card w-full md:w-1/3 bg-white rounded-lg overflow-hidden flex flex-col"
+                >
+                  <div class="p-4 border-b border-gray-100">
+                    <h2 class="text-lg font-medium text-gray-800">食材图片</h2>
+                  </div>
+                  <div class="p-4 flex-grow flex items-center justify-center">
+                    <img
+                      src="https://readdy.ai/api/search-image?query=A%20beautifully%20arranged%20plate%20of%20cucumber%20salad%20with%20red%20onions%2C%20cherry%20tomatoes%2C%20and%20a%20light%20vinaigrette%20dressing.%20The%20dish%20is%20presented%20on%20a%20white%20ceramic%20plate%20against%20a%20light%20neutral%20background.%20The%20cucumbers%20are%20sliced%20thinly%20and%20arranged%20in%20an%20appealing%20pattern.%20The%20lighting%20is%20bright%20and%20natural%2C%20highlighting%20the%20fresh%20ingredients.&width=600&height=600&seq=1&orientation=squarish"
+                      alt="黄瓜凉拌菜"
+                      class="max-w-full max-h-[500px] object-cover rounded"
+                    />
+                  </div>
+                </div>
+        
+                <!-- 右侧卡片 - 文字说明 -->
+                <div
+                  class="content-card w-full md:w-2/3 bg-white rounded-lg overflow-hidden flex flex-col"
+                >
+                  <div
+                    class="p-4 border-b border-gray-100 flex justify-between items-center"
+                  >
+                    <h2 class="text-lg font-medium text-gray-800">凉拌黄瓜</h2>
+                    <div
+                      class="bg-green-50 text-green-600 px-3 py-1 rounded-full text-sm font-medium"
+                    >
+                      热量: 约 45 大卡/100克
+                    </div>
+                  </div>
+                  <div
+                    class="p-6 flex-grow overflow-y-auto custom-scrollbar"
+                    style="max-height: 500px;"
+                  >
+                    <div class="mb-6">
+                      <h3 class="text-md font-medium text-gray-700 mb-2">食材准备</h3>
+                      <ul class="list-disc pl-5 text-gray-600 space-y-1">
+                        <li>黄瓜 2 根</li>
+                        <li>大蒜 3 瓣</li>
+                        <li>红辣椒 1 个（可选）</li>
+                        <li>香菜少量（可选）</li>
+                        <li>盐 适量</li>
+                        <li>白糖 1/2 茶匙</li>
+                        <li>香醋 1 汤匙</li>
+                        <li>生抽 1 汤匙</li>
+                        <li>香油 1/2 茶匙</li>
+                      </ul>
+                    </div>
+        
+                    <div>
+                      <h3 class="text-md font-medium text-gray-700 mb-2">制作步骤</h3>
+                      <ol class="list-decimal pl-5 text-gray-600 space-y-3">
+                        <li>
+                          <p>
+                            黄瓜洗净，去两头，可以用刀背拍打黄瓜，使其裂开，更容易入味，然后切成小段。
+                          </p>
+                        </li>
+                        <li>
+                          <p>
+                            大蒜剥皮拍碎，切成蒜末；如果使用红辣椒，洗净去籽切成小段；香菜洗净切碎。
+                          </p>
+                        </li>
+                        <li>
+                          <p>
+                            将黄瓜放入碗中，加入适量盐，轻轻拌匀，腌制5分钟，让黄瓜出水。
+                          </p>
+                        </li>
+                        <li>
+                          <p>倒掉黄瓜中析出的水分，加入蒜末、红辣椒（如果使用）。</p>
+                        </li>
+                        <li>
+                          <p>调入白糖、香醋、生抽、香油，搅拌均匀。</p>
+                        </li>
+                        <li>
+                          <p>最后撒上香菜末（如果使用），再次轻轻拌匀即可。</p>
+                        </li>
+                        <li>
+                          <p>
+                            凉拌黄瓜可以立即食用，也可以放入冰箱冷藏一会儿，味道会更佳。
+                          </p>
+                        </li>
+                      </ol>
+                    </div>
+        
+                    <div class="mt-6 bg-blue-50 p-4 rounded-lg">
+                      <h3 class="text-md font-medium text-blue-700 mb-2">小贴士</h3>
+                      <p class="text-blue-600">
+                        黄瓜富含维生素和矿物质，热量低，水分多，是夏季消暑的理想食材。拍黄瓜的做法简单快捷，是一道非常适合夏季的开胃小菜。
+                      </p>
+                    </div>
+                  </div>
+                  <div class="p-4 border-t border-gray-100 flex justify-end">
+                    <button
+                      class="audio-button bg-primary text-white p-2 rounded-full w-10 h-10 flex items-center justify-center !rounded-button whitespace-nowrap"
+                    >
+                      <i class="ri-volume-up-line"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+        
+              <!-- 底部输入区 -->
+              <div class="input-area bg-white p-4 rounded-t-lg w-full" style="margin-bottom: 24px;">
+                <div class="flex items-center gap-3">
+                  <button
+                    class="upload-button p-3 rounded-full w-12 h-12 flex items-center justify-center border border-gray-200 !rounded-button whitespace-nowrap"
+                  >
+                    <i class="ri-image-add-line text-gray-500"></i>
+                  </button>
+                  <div class="relative flex-grow">
+                    <input
+                      type="text"
+                      placeholder="输入想吃的食材，或上传菜品图片..."
+                      class="w-full py-3 px-4 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                    />
+                  </div>
+                  <button
+                    class="bg-primary text-white p-3 rounded-full w-12 h-12 flex items-center justify-center !rounded-button whitespace-nowrap"
+                  >
+                    <i class="ri-send-plane-fill"></i>
+                  </button>
+                </div>
+              </div>
+            </main>
+        
+            <script id="audioControl">
+              document.addEventListener("DOMContentLoaded", function () {
+                const audioButton = document.querySelector(".audio-button");
+                let isPlaying = false;
+        
+                audioButton.addEventListener("click", function () {
+                  if (isPlaying) {
+                    // 停止播放
+                    window.speechSynthesis.cancel();
+                    audioButton.innerHTML = '<i class="ri-volume-up-line"></i>';
+                    isPlaying = false;
+                  } else {
+                    // 开始播放
+                    const textToRead =
+                      document.querySelector(".custom-scrollbar").textContent;
+                    const utterance = new SpeechSynthesisUtterance(textToRead);
+                    utterance.lang = "zh-CN";
+        
+                    utterance.onend = function () {
+                      audioButton.innerHTML = '<i class="ri-volume-up-line"></i>';
+                      isPlaying = false;
+                    };
+        
+                    window.speechSynthesis.speak(utterance);
+                    audioButton.innerHTML = '<i class="ri-volume-down-line"></i>';
+                    isPlaying = true;
+                  }
+                });
+              });
+            </script>
+        
+            <script id="imageUpload">
+              document.addEventListener("DOMContentLoaded", function () {
+                const uploadButton = document.querySelector(".upload-button");
+                const input = document.querySelector('input[type="text"]');
+        
+                // 创建隐藏的文件输入
+                const fileInput = document.createElement("input");
+                fileInput.type = "file";
+                fileInput.accept = "image/*";
+                fileInput.style.display = "none";
+                document.body.appendChild(fileInput);
+        
+                uploadButton.addEventListener("click", function () {
+                  fileInput.click();
+                });
+        
+                fileInput.addEventListener("change", function (e) {
+                  if (e.target.files && e.target.files[0]) {
+                    // 这里可以处理上传的图片
+                    // 实际应用中会发送到服务器
+                    input.placeholder = "已选择图片，点击发送按钮上传...";
+                  }
+                });
+              });
+            </script>
+          </body>
+        </html>
+        <!-- 科学减肥指南卡片 -->
+        <div class="health-guide-card" style="margin-top: -10px;">
+            <h2>科学减肥指南</h2>
+            <div class="guide-content">
+                <div class="guide-section">
+                    <h3>健康饮食原则</h3>
+                    <p>科学的减肥不是节食，而是均衡营养的合理搭配。建议遵循以下原则：</p>
+                    <ul>
+                        <li>控制总热量摄入，但不要过度限制</li>
+                        <li>增加蛋白质摄入，保护肌肉组织</li>
+                        <li>选择全谷物，提供持久能量</li>
+                        <li>多吃新鲜蔬菜水果，补充维生素和膳食纤维</li>
+                        <li>适量食用健康脂肪，如橄榄油、坚果等</li>
+                    </ul>
+                </div>
+
+                <div class="guide-section">
+                    <h3>运动建议</h3>
+                    <p>合理的运动计划能加速脂肪燃烧，塑造健康体型：</p>
+                    <ul>
+                        <li>每周进行3-5次有氧运动，每次30-60分钟</li>
+                        <li>配合力量训练，提升基础代谢</li>
+                        <li>选择适合自己的运动强度，循序渐进</li>
+                        <li>保持运动的持续性和规律性</li>
+                    </ul>
+                </div>
+
+                <div class="guide-section">
+                    <h3>生活方式调整</h3>
+                    <p>健康的生活习惯是减重成功的关键：</p>
+                    <ul>
+                        <li>保持充足睡眠，每晚7-8小时</li>
+                        <li>规律作息，避免熬夜</li>
+                        <li>控制情绪性饮食</li>
+                        <li>培养健康的饮食习惯，细嚼慢咽</li>
+                        <li>保持心理健康，避免过度焦虑</li>
+                    </ul>
+                </div>
+
+                <div class="guide-tips">
+                    <p class="tip-highlight">温馨提示：</p>
+                    <p>减重是一个循序渐进的过程，建议每周减重0.5-1公斤为宜。过快的减重可能带来健康风险，也容易反弹。保持耐心和恒心，选择适合自己的健康方案才是长期之计。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function openMedicalGuide() {
+            // 打开指定的 URL
+            const newWindow = window.open('https://www.gov.cn/zhengce/zhengceku/202410/content_6981734.htm', '_blank');
+            // 在新窗口中加入返回箭头
+            if (newWindow) {
+                newWindow.onload = function () {
+                    const backButton = newWindow.document.createElement('a');
+                    backButton.href = 'medical-guide.html';
+                    backButton.textContent = '⬅ 返回';
+                    backButton.style.cssText = 'position: fixed; top: 10px; left: 10px; font-size: 20px; text-decoration: none; color: blue;';
+                    newWindow.document.body.insertBefore(backButton, newWindow.document.body.firstChild);
+                };
+            }
+        }
+
+        function openExerciseGuide() {
+            // 打开指定的 URL
+            const newWindow = window.open('https://www.gov.cn/zhengce/zhengceku/202410/content_6981734.htm', '_blank');
+            // 在新窗口中加入返回箭头
+            if (newWindow) {
+                newWindow.onload = function () {
+                    const backButton = newWindow.document.createElement('a');
+                    backButton.href = 'medical-guide.html';
+                    backButton.textContent = '⬅ 返回';
+                    backButton.style.cssText = 'position: fixed; top: 10px; left: 10px; font-size: 20px; text-decoration: none; color: blue;';
+                    newWindow.document.body.insertBefore(backButton, newWindow.document.body.firstChild);
+                };
+            }
+        }
+    </script>
+</body>
+</html>

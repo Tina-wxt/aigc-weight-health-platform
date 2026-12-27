@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>生成图片</title>
+</head>
+<body>
+    <h1>生成图片</h1>
+
+    <label for="promptInput">请输入生成内容：</label>
+    <input type="text" id="promptInput" placeholder="例如：一个健康平台的海报" style="width:300px;" />
+    <button id="startBtn">开始生成</button>
+
+    <div id="status"></div>
+    <div id="result"></div>
+
+    <script>
+        const startBtn = document.getElementById('startBtn');
+        const promptInput = document.getElementById('promptInput');
+        const statusDiv = document.getElementById('status');
+        const resultDiv = document.getElementById('result');
+        let intervalId = null;
+
+        startBtn.onclick = () => {
+            const promptText = promptInput.value.trim();
+            if (!promptText) {
+                alert('请输入生成内容');
+                return;
+            }
+
+            statusDiv.textContent = '提交任务中...';
+            resultDiv.innerHTML = '';
+
+            fetch('/submit_task', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prompt: promptText })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const taskId = data.task_id;
+                        statusDiv.textContent = '任务提交成功，任务ID: ' + taskId;
+                        pollProgress(taskId);
+                    } else {
+                        statusDiv.textContent = '提交失败: ' + (data.msg || '未知错误');
+                    }
+                })
+                .catch(err => {
+                    statusDiv.textContent = '请求失败: ' + err;
+                });
+        };
+
+        function pollProgress(taskId) {
+            if (intervalId) clearInterval(intervalId);
+            intervalId = setInterval(() => {
+                fetch('/task_progress?task_id=' + encodeURIComponent(taskId))
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            const result = data.data;
+                            const status = result.result?.status;
+                            statusDiv.textContent = `当前状态：${status}`;
+                            if (status === 2) {
+                                clearInterval(intervalId);
+                                const imageUrl = result.result.images_url[0];
+                                resultDiv.innerHTML = `<p>任务完成，图片：</p><img src="${imageUrl}" alt="生成图片" style="max-width:80%;" />`;
+                            } else if (status === 3 || status === 4) {
+                                clearInterval(intervalId);
+                                statusDiv.textContent = '任务失败或取消';
+                            }
+                        } else {
+                            clearInterval(intervalId);
+                            statusDiv.textContent = '查询任务失败: ' + (data.msg || '未知错误');
+                        }
+                    })
+                    .catch(err => {
+                        clearInterval(intervalId);
+                        statusDiv.textContent = '请求失败: ' + err;
+                    });
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

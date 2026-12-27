@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健康食谱指南</title>
+    <style>
+        * {
+            padding: 0;
+            margin: 0;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #E6F3FF;
+        }
+        .shell{
+            width: 90%;
+            height: 700px;
+            display: flex;
+        }
+        .box{
+            flex: 1;
+            overflow: hidden;
+            transition: .5s;
+            margin: 0 20px;
+            box-shadow: 10px 10px 20px rgba(0, 0, 0, .5);
+            border-radius: 20px;
+            border: 10px solid #fff;
+            background-color: #fff;
+        }
+        .box>img{
+            width: 200%;
+            height: 85%;
+            object-fit: cover;
+            transition: .5s;
+        }
+        .box>span{
+            font-family: '黑体', 'YouSheBiaoTiHei', 'Microsoft YaHei', Arial, sans-serif;
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            height: 15%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            letter-spacing: 1px;
+        }
+        .box:hover{
+            flex-basis: 40%;
+        }
+        .box:hover>img{
+            width: 100%;
+            height: 100%;
+        }
+        
+        .tip-banner {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,255,255,0.7);
+            color: #333;
+            padding: 10px 32px;
+            border-radius: 16px;
+            font-size: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            z-index: 100;
+            letter-spacing: 2px;
+        }
+        .back-arrow {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(5px);
+        }
+        
+        .back-arrow:hover {
+            transform: translateX(-5px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+            background: white;
+        }
+        
+        .back-arrow::before {
+            content: '';
+            width: 12px;
+            height: 12px;
+            border-left: 3px solid #333;
+            border-bottom: 3px solid #333;
+            transform: rotate(45deg);
+            margin-left: 5px;
+        }
+
+        .back-arrow::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 3px;
+            background: #333;
+            left: 17px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tip-banner">点击图片即可查看详情</div>
+    <div class="back-arrow" onclick="window.location.href='../medical-guide.html'"></div>
+    <div class="shell">
+        <div class="box">
+            <img src="./img (1).jpg" id="img1">
+            <span>减脂营养汤</span>
+        </div>
+        <div class="box">
+            <img src="./img (2).jpg" id="img2">
+            <span>减脂家常菜</span>
+        </div>
+        <div class="box">
+            <img src="./img (3).jpg" id="img3" data-xhs="img3-alt">
+            <span>减脂便当</span>
+        </div>
+        <div class="box">
+            <img src="./img (4).jpg" id="img4">
+            <span>减脂沙拉</span>
+        </div>
+        <div class="box">
+            <img src="./img (5).jpg" id="img5">
+            <span>高蛋白菜系</span>
+        </div>
+    </div>
+<script>
+document.getElementById('img1').onclick = function() {
+  window.location.href = "https://www.xiaohongshu.com/explore/66c74118000000001d01469e?xsec_token=ABmRkZijOMhXhKZgCdW67y5kt_lykH6Yf1PZgHHpeUZuc=&xsec_source=pc_search&source=unknown";
+}
+document.getElementById('img2').onclick = function() {
+  window.location.href = "https://www.xiaohongshu.com/explore/66e12fb60000000026033bbd?xsec_token=ABt-Xw8sy8YJIyXOxzDxkyKYgcH-62YBGAuSEprbDCsno=&xsec_source=pc_search&source=web_search_result_notes";
+}
+document.getElementById('img3').onclick = function() {
+  window.location.href = "https://www.xiaohongshu.com/explore/62c04afe0000000021037863?xsec_token=ABETF5pk1jwcrQKdRnNOmRcn2W_WxzjWhMDTYRuU7kmyA=&xsec_source=pc_search&source=web_search_result_notes";
+}
+document.getElementById('img4').onclick = function() {
+  window.location.href = "https://www.xiaohongshu.com/explore/65818fbe000000003a00bf6a?xsec_token=ABVxLv1OdQG7Pz7kAqbWHkwF2bG_ArXLGDKzTwHv2CQKY=&xsec_source=pc_search&source=web_search_result_notes";
+}
+document.getElementById('img5').onclick = function() {
+  window.location.href = "https://www.xiaohongshu.com/explore/6652df01000000001303cea3?xsec_token=AB4QSRHXLCn7wHEpYkQI0ccfEXUjAs9aAqZVb6Zsb9X50=&xsec_source=pc_search&source=web_search_result_notes";
+}
+// 新增入口：点击img3也可跳转到新小红书链接
+// 若需原跳转入口保留，请告知
+
+document.getElementById('img3').ondblclick = function() {
+  window.location.href = "https://www.xiaohongshu.com/explore/66064715000000001a013755?xsec_token=ABxr-NK14IWZ5DJmdIMxiLIzwkuWIfhBIL7X2eMf3ujCQ=&xsec_source=pc_search&source=web_search_result_notes";
+}
+</script>
+</body>
+
+</html>

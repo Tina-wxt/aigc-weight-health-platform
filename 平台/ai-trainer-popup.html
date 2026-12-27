@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI有氧运动陪练</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .ai-trainer-modal {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+            padding: 30px 25px;
+            position: relative;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+
+        .close-btn:hover {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .ai-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            transition: all 0.3s ease;
+        }
+
+        .ai-icon.ready {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .ai-icon.training {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            animation: pulse 2s infinite;
+        }
+
+        .ai-icon.paused {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+        }
+
+        .ai-icon.loading {
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            animation: pulse 1.5s infinite;
+        }
+
+        .ai-icon.error {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .ai-status {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .timer-container {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .timer-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .timer-display {
+            font-size: 36px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 8px;
+        }
+
+        .timer-goal {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .encouragement {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            color: white;
+        }
+
+        .btn-info:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .confirmation-dialog {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .confirmation-text {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+
+        .dialog-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .celebration {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .celebration-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .celebration-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+
+        .celebration-message {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .loading-container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading-spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-top: 4px solid #4CAF50;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .loading-subtext {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .error-container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .error-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .error-text {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .error-subtext {
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="ai-trainer-modal">
+        <button class="close-btn" onclick="closeModal()">×</button>
+        
+        <!-- 初始状态 -->
+        <div id="ready-state">
+            <div class="modal-header">
+                <div class="ai-icon ready">🤖</div>
+                <div class="modal-title">🏃 AI有氧运动陪练</div>
+                <div class="ai-status">AI教练准备就绪</div>
+            </div>
+            
+            <div class="timer-container">
+                <div class="timer-label">训练时间</div>
+                <div class="timer-display">00:00</div>
+                <div class="timer-goal">目标: 20分钟</div>
+            </div>
+            
+            <div class="encouragement">
+                点击"开始训练"开始您的运动之旅！
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="startTraining()">
+                    ▶ 开始训练
+                </button>
+            </div>
+        </div>
+
+        <!-- 等待状态 -->
+        <div id="loading-state" class="hidden">
+            <div class="modal-header">
+                <div class="ai-icon loading">🤖</div>
+                <div class="modal-title">🏃 AI有氧运动陪练</div>
+                <div class="ai-status">正在准备陪练内容...</div>
+            </div>
+            
+            <div class="loading-container">
+                <div class="loading-spinner"></div>
+                <div class="loading-text">AI教练正在为您准备专属训练计划</div>
+                <div class="loading-subtext">请稍候，这可能需要几秒钟时间</div>
+            </div>
+        </div>
+
+        <!-- 错误状态 -->
+        <div id="error-state" class="hidden">
+            <div class="modal-header">
+                <div class="ai-icon error">🤖</div>
+                <div class="modal-title">🏃 AI有氧运动陪练</div>
+                <div class="ai-status">准备失败，请重试</div>
+            </div>
+            
+            <div class="error-container">
+                <div class="error-icon">⚠️</div>
+                <div class="error-text">抱歉，AI教练暂时无法为您准备训练内容</div>
+                <div class="error-subtext">可能是网络问题或服务器暂时不可用</div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="retryLoading()">
+                    🔄 重新尝试
+                </button>
+                <button class="btn btn-secondary" onclick="closeModal()">
+                    关闭
+                </button>
+            </div>
+        </div>
+
+        <!-- 训练中状态 -->
+        <div id="training-state" class="hidden">
+            <div class="modal-header">
+                <div class="ai-icon training">🤖</div>
+                <div class="modal-title">🏃 AI有氧运动陪练</div>
+                <div class="ai-status">正在指导您的训练...</div>
+            </div>
+            
+            <div class="timer-container">
+                <div class="timer-label">训练时间</div>
+                <div class="timer-display" id="timer">00:00</div>
+                <div class="timer-goal">目标: 20分钟</div>
+            </div>
+            
+            <div class="encouragement">
+                点击"开始训练"开始您的运动之旅！
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="pauseTraining()">
+                    ⏸ 暂停
+                </button>
+                <button class="btn btn-danger" onclick="confirmEndTraining()">
+                    ⏹ 结束
+                </button>
+            </div>
+        </div>
+
+        <!-- 暂停状态 -->
+        <div id="paused-state" class="hidden">
+            <div class="modal-header">
+                <div class="ai-icon paused">🤖</div>
+                <div class="modal-title">🏃 AI有氧运动陪练</div>
+                <div class="ai-status">训练已暂停，准备继续...</div>
+            </div>
+            
+            <div class="timer-container">
+                <div class="timer-label">训练时间</div>
+                <div class="timer-display" id="paused-timer">00:01</div>
+                <div class="timer-goal">目标: 20分钟</div>
+            </div>
+            
+            <div class="encouragement">
+                准备开始跳绳训练，请保持身体挺直
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-info" onclick="resumeTraining()">
+                    ▶ 继续
+                </button>
+                <button class="btn btn-danger" onclick="confirmEndTraining()">
+                    ⏹ 结束
+                </button>
+            </div>
+        </div>
+
+        <!-- 结束确认对话框 -->
+        <div id="confirm-end-state" class="hidden">
+            <div class="modal-header">
+                <div class="ai-icon paused">🤖</div>
+                <div class="modal-title">🏃 AI有氧运动陪练</div>
+                <div class="ai-status">继续训练，保持节奏！</div>
+            </div>
+            
+            <div class="timer-container">
+                <div class="timer-label">训练时间</div>
+                <div class="timer-display" id="confirm-timer">00:03</div>
+                <div class="timer-goal">目标: 20分钟</div>
+            </div>
+            
+            <div class="encouragement">
+                很好！继续保持这个节奏，你正在变得更强！
+            </div>
+            
+            <div class="confirmation-dialog">
+                <div class="confirmation-text">
+                    您已经运动了 3秒，距离目标还有 19分57秒。<br><br>
+                    确定要结束训练吗？<br><br>
+                    建议完成完整的训练计划以获得最佳效果。
+                </div>
+                
+                <div class="dialog-buttons">
+                    <button class="btn btn-secondary" onclick="resumeTraining()">
+                        ⏸ 暂停
+                    </button>
+                    <button class="btn btn-danger" onclick="endTraining()">
+                        ⏹ 结束
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 训练总结 -->
+        <div id="summary-state" class="hidden">
+            <div class="celebration">
+                <div class="celebration-icon">🏆</div>
+                <div class="celebration-title">训练总结</div>
+            </div>
+            
+            <div class="summary-stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="exercise-time">3秒</div>
+                    <div class="stat-label">运动时间</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="completion-rate">0%</div>
+                    <div class="stat-label">完成度</div>
+                </div>
+            </div>
+            
+            <div class="stat-item" style="margin: 20px 0;">
+                <div class="stat-value">有氧运动</div>
+                <div class="stat-label">运动类型</div>
+            </div>
+            
+            <div class="celebration-message">
+                每一次运动都是进步，继续加油！
+            </div>
+            
+            <div class="action-buttons" style="margin-top: 25px;">
+                <button class="btn btn-primary" onclick="closeModal()">
+                    确定
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let trainingTimer = null;
+        let trainingStartTime = null;
+        let trainingDuration = 0; // 总训练时间（秒）
+        let targetDuration = 20 * 60; // 目标20分钟
+        let isPaused = false;
+
+        // 音频相关
+        let audioUrl = null;
+        let audioObj = null;
+        let audioReady = false;
+
+        // 监听父页面传来的音频URL
+        window.addEventListener('message', function(event) {
+            console.log('收到message事件:', event.data);
+            if (event.data && event.data.status === 'loading') {
+                console.log('收到等待状态消息');
+                showState('loading');
+            } else if (event.data && event.data.status === 'ready' && event.data.audioUrl) {
+                console.log('收到音频URL:', event.data.audioUrl);
+                audioUrl = event.data.audioUrl;
+                if (audioObj) {
+                    audioObj.pause();
+                    audioObj = null;
+                }
+                audioObj = new Audio(audioUrl);
+                audioObj.preload = 'auto';
+                
+                // 添加音频加载事件监听
+                audioObj.addEventListener('canplaythrough', function() {
+                    console.log('音频加载完成，可以播放');
+                    audioReady = true;
+                });
+                
+                audioObj.addEventListener('error', function(e) {
+                    console.error('音频加载失败:', e);
+                    audioReady = false;
+                });
+                
+                audioObj.addEventListener('loadstart', function() {
+                    console.log('开始加载音频');
+                });
+                
+                audioObj.addEventListener('loadeddata', function() {
+                    console.log('音频数据加载完成');
+                });
+                
+                // 立即尝试设置ready状态
+                if (audioObj.readyState >= 2) {
+                    audioReady = true;
+                    console.log('音频已准备就绪');
+                }
+                
+                // 显示准备就绪状态
+                showState('ready');
+            } else if (event.data && event.data.status === 'error') {
+                console.log('收到错误状态消息:', event.data.error);
+                showState('error');
+            } else if (event.data && event.data.action === 'cleanup') {
+                console.log('收到清理消息');
+                // 清理音频资源
+                if (audioObj) {
+                    audioObj.pause();
+                    audioObj = null;
+                }
+                if (audioUrl) {
+                    URL.revokeObjectURL(audioUrl);
+                    audioUrl = null;
+                }
+                audioReady = false;
+            } else {
+                console.log('收到其他消息:', event.data);
+            }
+        });
+
+        function showState(stateName) {
+            // 隐藏所有状态
+            document.querySelectorAll('[id$="-state"]').forEach(state => {
+                state.classList.add('hidden');
+            });
+            
+            // 显示指定状态
+            const targetState = document.getElementById(stateName + '-state');
+            if (targetState) {
+                targetState.classList.remove('hidden');
+            }
+        }
+
+        function startTraining() {
+            console.log('开始训练，音频状态:', { audioObj: !!audioObj, audioReady, audioUrl });
+            
+            showState('training');
+            trainingStartTime = Date.now();
+            trainingDuration = 0;
+            isPaused = false;
+            
+            trainingTimer = setInterval(() => {
+                if (!isPaused) {
+                    trainingDuration++;
+                    updateTimer();
+                }
+            }, 1000);
+            
+            // 播放音频
+            if (audioObj && audioReady) {
+                console.log('尝试播放音频');
+                audioObj.currentTime = 0;
+                audioObj.play().then(() => {
+                    console.log('音频播放成功');
+                }).catch(err => {
+                    console.error('音频播放失败:', err);
+                });
+            } else {
+                console.log('音频未准备就绪，尝试强制播放');
+                if (audioObj) {
+                    audioObj.currentTime = 0;
+                    audioObj.play().then(() => {
+                        console.log('强制播放音频成功');
+                    }).catch(err => {
+                        console.error('强制播放音频失败:', err);
+                    });
+                } else {
+                    console.error('没有音频对象');
+                }
+            }
+        }
+
+        function pauseTraining() {
+            isPaused = true;
+            showState('paused');
+            // 更新暂停状态的计时器显示
+            document.getElementById('paused-timer').textContent = formatTime(trainingDuration);
+            // 暂停音频
+            if (audioObj && !audioObj.paused) {
+                audioObj.pause();
+            }
+        }
+
+        function resumeTraining() {
+            isPaused = false;
+            showState('training');
+            // 继续播放音频
+            if (audioObj && audioReady) {
+                audioObj.play();
+            }
+        }
+
+        function confirmEndTraining() {
+            showState('confirm-end');
+            // 更新确认对话框中的时间显示
+            document.getElementById('confirm-timer').textContent = formatTime(trainingDuration);
+            
+            // 更新确认文本
+            const remaining = targetDuration - trainingDuration;
+            const confirmText = document.querySelector('#confirm-end-state .confirmation-text');
+            confirmText.innerHTML = `您已经运动了 ${formatTime(trainingDuration)}，距离目标还有 ${formatTime(remaining)}。<br><br>确定要结束训练吗？<br><br>建议完成完整的训练计划以获得最佳效果。`;
+            // 暂停音频
+            if (audioObj && !audioObj.paused) {
+                audioObj.pause();
+            }
+        }
+
+        function endTraining() {
+            if (trainingTimer) {
+                clearInterval(trainingTimer);
+                trainingTimer = null;
+            }
+            
+            showSummary();
+            // 停止音频并释放
+            if (audioObj) {
+                audioObj.pause();
+                audioObj.currentTime = 0;
+            }
+        }
+
+        function showSummary() {
+            showState('summary');
+            
+            // 更新总结数据
+            document.getElementById('exercise-time').textContent = formatTime(trainingDuration);
+            const completionRate = Math.round((trainingDuration / targetDuration) * 100);
+            document.getElementById('completion-rate').textContent = completionRate + '%';
+        }
+
+        function updateTimer() {
+            const timerDisplay = document.getElementById('timer');
+            if (timerDisplay) {
+                timerDisplay.textContent = formatTime(trainingDuration);
+            }
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function closeModal() {
+            if (trainingTimer) {
+                clearInterval(trainingTimer);
+                trainingTimer = null;
+            }
+            // 停止音频并释放
+            if (audioObj) {
+                audioObj.pause();
+                audioObj.currentTime = 0;
+                audioObj = null;
+            }
+            // 清理音频URL
+            if (audioUrl) {
+                URL.revokeObjectURL(audioUrl);
+                audioUrl = null;
+            }
+            audioReady = false;
+            
+            // 如果是在iframe中，通知父页面关闭弹窗
+            if (window.parent && window.parent !== window) {
+                try {
+                    window.parent.closeAITrainerModal();
+                } catch (e) {
+                    console.log('无法与父页面通信');
+                }
+            } else if (window.opener) {
+                // 如果是在新窗口中打开，关闭窗口
+                window.close();
+            } else {
+                // 重置到初始状态
+                showState('ready');
+                trainingDuration = 0;
+                isPaused = false;
+            }
+        }
+
+        function retryLoading() {
+            console.log('重新尝试加载');
+            // 通知父页面重新尝试
+            if (window.parent && window.parent !== window) {
+                try {
+                    window.parent.postMessage({ action: 'retry' }, '*');
+                    showState('loading');
+                } catch (e) {
+                    console.log('无法与父页面通信');
+                }
+            }
+        }
+
+        // 页面加载时显示初始状态
+        document.addEventListener('DOMContentLoaded', function() {
+            showState('ready');
+            
+            // 添加用户交互检查，确保音频可以播放
+            document.addEventListener('click', function() {
+                if (audioObj && !audioReady) {
+                    console.log('用户交互后检查音频状态');
+                    if (audioObj.readyState >= 2) {
+                        audioReady = true;
+                        console.log('用户交互后音频准备就绪');
+                    }
+                }
+            }, { once: true });
+        });
+
+        // 演示功能：自动切换状态（仅用于演示）
+        function demoStates() {
+            setTimeout(() => startTraining(), 2000);
+            setTimeout(() => pauseTraining(), 5000);
+            setTimeout(() => resumeTraining(), 8000);
+            setTimeout(() => confirmEndTraining(), 11000);
+            setTimeout(() => endTraining(), 14000);
+        }
+
+        // 取消注释下面这行可以看到自动演示
+        // demoStates();
+    </script>
+</body>
+</html>

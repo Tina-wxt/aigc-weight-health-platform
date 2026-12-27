@@ -1,0 +1,828 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+    background: url('background.jpg') no-repeat center center fixed;
+    background-size: cover;
+    min-height: 100vh;
+    position: relative;
+    margin: 0;
+    padding: 20px;
+}
+
+body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.6);
+    z-index: -1;
+}
+
+.container {
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    margin: 20px auto;
+    max-width: 1200px;
+}
+
+/* 用户信息面板 */
+.user-avatar {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #F3F4F6;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    padding: 4px;
+}
+
+.user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.user-avatar:hover {
+    background-color: #E5E7EB;
+    transform: scale(1.05);
+}
+
+.user-avatar svg {
+    width: 24px;
+    height: 24px;
+    transition: all 0.3s ease;
+}
+
+.user-avatar:hover svg {
+    transform: scale(1.1);
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-profile {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.profile-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 240px;
+    width: 100%;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.username {
+    font-size: 16px;
+    font-weight: 500;
+    color: #1f1f1f;
+    margin: 0;
+}
+
+.user-id {
+    font-size: 13px;
+    color: #999;
+}
+
+.badge {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 16px;
+    height: 16px;
+    font-size: 12px;
+    color: #FFB800;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.profile-right {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    gap: 64px;
+    margin-left: 40px;
+}
+
+.stat-item {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.stat-value.blue {
+    color: #2c5aa9;
+}
+
+.stat-value.green {
+    color: #52c41a;
+}
+
+.stat-value.red {
+    color: #ff4d4f;
+}
+
+.stat-value.yellow {
+    color: #FFB800;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: #999;
+    white-space: nowrap;
+}
+
+.edit-profile-btn {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    height: 32px;
+    padding: 0 12px;
+    background: #F5F7FA;
+    border: none;
+    border-radius: 6px;
+    color: #666;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.edit-profile-btn:hover {
+    background: #E8EBF0;
+}
+
+.edit-profile-btn .btn-icon {
+    width: 14px;
+    height: 14px;
+    opacity: 0.6;
+}
+
+/* 响应式设计补充 */
+@media (max-width: 768px) {
+    .user-profile {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 24px;
+        padding: 20px;
+    }
+
+    .profile-right {
+        width: 100%;
+        margin-left: 0;
+        gap: 32px;
+        justify-content: space-between;
+    }
+
+    .stat-value {
+        font-size: 20px;
+    }
+
+    .edit-profile-btn {
+        position: static;
+        width: 100%;
+        justify-content: center;
+        margin-top: 8px;
+    }
+}
+
+/* 图表区域 */
+.chart-area {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    height: 300px;
+}
+
+.chart {
+    width: 100%;
+    height: 100%;
+}
+
+/* 方案列表区域 */
+.plans-section {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.section-header h2 {
+    font-size: 18px;
+    color: #333;
+    font-weight: 500;
+}
+
+.add-plan-btn {
+    padding: 8px 16px;
+    background: #2c5aa9;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.add-plan-btn:hover {
+    background: #224a8f;
+}
+
+/* 计划卡片 */
+.plans-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.plan-card {
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    padding: 20px;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.plan-card:hover {
+    border-color: #2c5aa9;
+    box-shadow: 0 2px 8px rgba(44, 90, 169, 0.1);
+}
+
+.plan-info {
+    margin-bottom: 16px;
+}
+
+.plan-info h3 {
+    font-size: 16px;
+    color: #333;
+    margin-bottom: 12px;
+    font-weight: 500;
+}
+
+.plan-details {
+    display: flex;
+    gap: 24px;
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.plan-tags {
+    display: flex;
+    gap: 8px;
+}
+
+.tag {
+    font-size: 16px;
+}
+
+/* 进度条 */
+.plan-progress {
+    margin-bottom: 16px;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.progress-text {
+    color: #666;
+    font-size: 14px;
+}
+
+.progress-value {
+    color: #2c5aa9;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.progress-bar {
+    height: 6px;
+    background: #f0f0f0;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress {
+    height: 100%;
+    background: #2c5aa9;
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+.plan-card.completed .progress {
+    background: #52c41a;
+}
+
+.plan-card.completed .progress-value {
+    color: #52c41a;
+}
+
+/* 详情按钮 */
+.detail-btn {
+    padding: 6px 12px;
+    background: transparent;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    color: #666;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.detail-btn:hover {
+    color: #2c5aa9;
+    border-color: #2c5aa9;
+    background: #f8f9ff;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .plan-details {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .add-plan-btn {
+        width: 100%;
+    }
+}
+
+/* 成就徽章区域 */
+.achievement-section {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.achievement-section .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.achievement-section .header-left {
+    font-size: 16px;
+    font-weight: 500;
+    color: #1f1f1f;
+}
+
+.achievement-section .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.achievement-section .icon-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    padding: 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.achievement-section .icon-btn:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+}
+
+.achievement-section .icon-btn img {
+    width: 20px;
+    height: 20px;
+    opacity: 0.65;
+}
+
+.achievement-section .generate-btn {
+    height: 32px;
+    padding: 0 16px;
+    background: #FFE100;
+    border: none;
+    border-radius: 8px;
+    color: #1f1f1f;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.achievement-section .generate-btn:hover {
+    background: #FFD700;
+}
+
+.achievement-section .btn-icon {
+    width: 16px;
+    height: 16px;
+}
+
+.achievement-section .badges-container {
+    display: flex;
+    gap: 16px;
+}
+
+.achievement-section .badge-item {
+    width: 80px;
+    height: 80px;
+    border-radius: 10px;
+    background-color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.achievement-section .badge-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
+.achievement-section .badge-item.locked {
+    background: #F5F5F5;
+}
+
+.achievement-section .badge-icon {
+    width: 100%;
+    height: 100%;
+    background-color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.achievement-section .badge-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    background-color: white;
+}
+
+.achievement-section .badge-item.locked .badge-icon {
+    opacity: 0.3;
+}
+
+/* 响应式设计补充 */
+@media (max-width: 768px) {
+    .achievement-section {
+        padding: 16px;
+    }
+
+    .achievement-section .badges-container {
+        gap: 12px;
+    }
+
+    .achievement-section .badge-item {
+        width: 60px;
+        height: 60px;
+    }
+
+    .achievement-section .badge-icon {
+        font-size: 36px;
+    }
+
+    .achievement-section .section-header {
+        margin-bottom: 16px;
+    }
+
+    .achievement-section .header-right {
+        gap: 8px;
+    }
+
+    .achievement-section .generate-btn {
+        padding: 0 12px;
+    }
+}
+
+/* 体重数据区域 */
+.weight-data-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.current-weight-panel,
+.body-visualization-panel {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+}
+
+.panel-header .header-left {
+    font-size: 16px;
+    font-weight: 500;
+    color: #1f1f1f;
+}
+
+.panel-header .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.update-time {
+    font-size: 14px;
+    color: #999;
+}
+
+.update-btn {
+    height: 32px;
+    padding: 0 16px;
+    background: #2c5aa9;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.update-btn:hover {
+    background: #224a8f;
+}
+
+.weight-stats {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.weight-stat-item {
+    flex: 1;
+    text-align: left;
+}
+
+.weight-stat-item .stat-value {
+    font-size: 32px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    line-height: 1;
+}
+
+.weight-stat-item.current .stat-value {
+    color: #2c5aa9;
+}
+
+.weight-stat-item.decrease .stat-value {
+    color: #52c41a;
+}
+
+.weight-stat-item.increase .stat-value {
+    color: #ff4d4f;
+}
+
+.weight-stat-item .unit {
+    font-size: 14px;
+    margin-left: 2px;
+    color: inherit;
+    opacity: 0.8;
+}
+
+.weight-stat-item .stat-label {
+    font-size: 14px;
+    color: #999;
+}
+
+.view-controls {
+    display: flex;
+    gap: 8px;
+}
+
+.view-btn {
+    height: 32px;
+    padding: 0 16px;
+    background: transparent;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    color: #666;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.view-btn:hover {
+    border-color: #2c5aa9;
+    color: #2c5aa9;
+}
+
+.view-btn.active {
+    background: #2c5aa9;
+    color: white;
+    border-color: #2c5aa9;
+}
+
+.visualization-container {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8f9ff;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.visualization-container img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transition: transform 0.3s ease;
+    cursor: grab;
+}
+
+.zoom-controls {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    display: flex;
+    gap: 8px;
+    z-index: 10; /* 添加较高的z-index值 */
+}
+
+.zoom-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: white;
+    border: 1px solid #e0e0e0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.zoom-btn:hover {
+    background: #f8f9ff;
+    border-color: #2c5aa9;
+}
+
+.zoom-btn img {
+    width: 16px;
+    height: 16px;
+    opacity: 0.65;
+}
+/* .zoom-btn img {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+} */
+
+/* 响应式设计补充 */
+@media (max-width: 768px) {
+    .weight-data-section {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .current-weight-panel,
+    .body-visualization-panel {
+        padding: 20px;
+    }
+
+    .panel-header {
+        margin-bottom: 24px;
+    }
+
+    .panel-header .header-right {
+        gap: 12px;
+    }
+
+    .weight-stats {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .weight-stat-item .stat-value {
+        font-size: 28px;
+    }
+
+    .view-controls {
+        gap: 6px;
+    }
+
+    .view-btn {
+        padding: 0 12px;
+        font-size: 13px;
+    }
+}
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    width: 90%;
+    height: 90%;
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.hidden {
+    display: none;
+}
+
+.close-modal-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background-color: #f44336;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-size: 14px;
+    z-index: 3;
+}
+
+.close-modal-btn:hover {
+    background-color: #d32f2f;
+}    

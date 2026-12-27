@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任务完成度测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .status-display {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+        .completion-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .completion-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>任务完成度功能测试</h1>
+        
+        <!-- 添加plan-progress区域用于测试 -->
+        <div class="test-section">
+            <h3>方案进度区域</h3>
+            <div class="plan-progress" style="margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                <div class="progress-text">方案进度</div>
+                <div class="progress-bar" style="width: 100%; height: 20px; background: #e9ecef; border-radius: 10px; overflow: hidden; margin: 10px 0;">
+                    <div class="progress" id="plan-progress" style="height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); transition: width 0.3s ease; width: 0%;"></div>
+                </div>
+                <div class="progress-count" id="plan-progress-count">0/0任务</div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>任务状态管理</h3>
+            <button class="test-button" onclick="addExerciseTask()">添加运动任务</button>
+            <button class="test-button" onclick="addMealTask()">添加餐食任务</button>
+            <button class="test-button" onclick="testExerciseCheckin(0)">完成运动任务1</button>
+            <button class="test-button" onclick="testExerciseCheckin(1)">完成运动任务2</button>
+            <button class="test-button" onclick="testMealCheckin(0)">完成餐食任务1</button>
+            <button class="test-button" onclick="testMealCheckin(1)">完成餐食任务2</button>
+            <button class="test-button" onclick="resetAllTasks()">重置所有任务</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>手动完成度设置</h3>
+            <input type="range" id="manualCompletion" min="0" max="100" value="0" oninput="updateManualCompletion(this.value)">
+            <span id="manualValue">0%</span>
+        </div>
+        
+        <div class="test-section">
+            <h3>当前状态</h3>
+            <div class="status-display" id="taskStatus"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>总完成度</h3>
+            <div class="completion-bar">
+                <div class="completion-progress" id="totalProgress" style="width: 0%"></div>
+            </div>
+            <div id="totalCompletion">0%</div>
+        </div>
+    </div>
+
+    <script>
+        // 任务完成状态管理
+        let taskCompletionStatus = {
+            exerciseCheckins: [],
+            mealCheckins: [],
+            manualCompletion: 0
+        };
+
+        // 计算总任务完成度
+        function calculateTotalCompletion() {
+            const completedExerciseTasks = taskCompletionStatus.exerciseCheckins.filter(Boolean).length;
+            const completedMealTasks = taskCompletionStatus.mealCheckins.filter(Boolean).length;
+            const totalTasks = taskCompletionStatus.exerciseCheckins.length + taskCompletionStatus.mealCheckins.length;
+            
+            // 计算自动完成度（仅用于显示，不影响总完成度）
+            let autoTaskCompletion = 0;
+            if (totalTasks > 0) {
+                const completedTasks = completedExerciseTasks + completedMealTasks;
+                autoTaskCompletion = (completedTasks / totalTasks) * 100;
+            }
+            
+            // 手动完成度直接控制总完成度
+            const totalCompletion = taskCompletionStatus.manualCompletion;
+            
+            document.getElementById('totalProgress').style.width = totalCompletion + '%';
+            document.getElementById('totalCompletion').textContent = totalCompletion + '%';
+            
+            // 更新plan-progress区域
+            updatePlanProgress(totalCompletion, completedExerciseTasks + completedMealTasks, totalTasks);
+            
+            return totalCompletion;
+        }
+
+        // 更新plan-progress区域
+        function updatePlanProgress(completion, completedTasks, totalTasks) {
+            const planProgress = document.getElementById('plan-progress');
+            const planProgressCount = document.getElementById('plan-progress-count');
+            
+            if (planProgress) {
+                planProgress.style.width = completion + '%';
+            }
+            
+            if (planProgressCount) {
+                if (totalTasks > 0) {
+                    const autoCompletion = Math.round((completedTasks / totalTasks) * 100);
+                    planProgressCount.textContent = `${completedTasks}/${totalTasks}任务 (自动:${autoCompletion}%)`;
+                } else {
+                    planProgressCount.textContent = `${completion}%`;
+                }
+            }
+        }
+
+        // 更新任务状态
+        function updateTaskStatus(taskType, index, completed) {
+            if (taskType === 'exerciseCheckin') {
+                while (taskCompletionStatus.exerciseCheckins.length <= index) {
+                    taskCompletionStatus.exerciseCheckins.push(false);
+                }
+                taskCompletionStatus.exerciseCheckins[index] = completed;
+            } else if (taskType === 'mealCheckin') {
+                while (taskCompletionStatus.mealCheckins.length <= index) {
+                    taskCompletionStatus.mealCheckins.push(false);
+                }
+                taskCompletionStatus.mealCheckins[index] = completed;
+            }
+            
+            updateStatusDisplay();
+            calculateTotalCompletion();
+        }
+
+        // 更新状态显示
+        function updateStatusDisplay() {
+            const status = document.getElementById('taskStatus');
+            let html = '';
+            
+            taskCompletionStatus.exerciseCheckins.forEach((completed, index) => {
+                html += `运动任务${index + 1}: ${completed ? '✅' : '❌'}<br>`;
+            });
+            
+            taskCompletionStatus.mealCheckins.forEach((completed, index) => {
+                html += `餐食任务${index + 1}: ${completed ? '✅' : '❌'}<br>`;
+            });
+            
+            // 计算自动完成度
+            const completedExerciseTasks = taskCompletionStatus.exerciseCheckins.filter(Boolean).length;
+            const completedMealTasks = taskCompletionStatus.mealCheckins.filter(Boolean).length;
+            const totalTasks = taskCompletionStatus.exerciseCheckins.length + taskCompletionStatus.mealCheckins.length;
+            let autoTaskCompletion = 0;
+            if (totalTasks > 0) {
+                const completedTasks = completedExerciseTasks + completedMealTasks;
+                autoTaskCompletion = Math.round((completedTasks / totalTasks) * 100);
+            }
+            
+            html += `自动完成度: ${autoTaskCompletion}%<br>`;
+            html += `手动完成度: ${taskCompletionStatus.manualCompletion}%<br>`;
+            html += `总完成度: ${taskCompletionStatus.manualCompletion}%`;
+            
+            status.innerHTML = html;
+        }
+
+        // 测试函数
+        function addExerciseTask() {
+            taskCompletionStatus.exerciseCheckins.push(false);
+            updateStatusDisplay();
+            calculateTotalCompletion();
+        }
+
+        function addMealTask() {
+            taskCompletionStatus.mealCheckins.push(false);
+            updateStatusDisplay();
+            calculateTotalCompletion();
+        }
+
+        function testExerciseCheckin(index) {
+            updateTaskStatus('exerciseCheckin', index, true);
+        }
+
+        function testMealCheckin(index) {
+            updateTaskStatus('mealCheckin', index, true);
+        }
+
+        function resetAllTasks() {
+            taskCompletionStatus = {
+                exerciseCheckins: [],
+                mealCheckins: [],
+                manualCompletion: 0
+            };
+            document.getElementById('manualCompletion').value = 0;
+            document.getElementById('manualValue').textContent = '0%';
+            updateStatusDisplay();
+            calculateTotalCompletion();
+        }
+
+        function updateManualCompletion(value) {
+            taskCompletionStatus.manualCompletion = parseInt(value);
+            document.getElementById('manualValue').textContent = value + '%';
+            updateStatusDisplay();
+            calculateTotalCompletion();
+        }
+
+        // 初始化
+        updateStatusDisplay();
+        calculateTotalCompletion();
+    </script>
+</body>
+</html> 

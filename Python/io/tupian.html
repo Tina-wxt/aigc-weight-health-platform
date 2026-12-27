@@ -1,0 +1,67 @@
+﻿<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>图片描述</title>
+    <style>
+        #preview {
+            max-width: 300px;
+            max-height: 300px;
+            margin-top: 10px;
+            border: 1px solid #ccc;
+        }
+    </style>
+</head>
+<body>
+    <h2>上传图片获取描述</h2>
+    <input type="file" id="imageInput" accept="image/*" onchange="previewImage()">
+    <br>
+    <img id="preview" src="" alt="预览图" style="display:none;">
+    <br>
+    <button onclick="uploadImage()">提交</button>
+    <p id="result"></p>
+
+    <script>
+        function previewImage() {
+            const input = document.getElementById('imageInput');
+            const preview = document.getElementById('preview');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function uploadImage() {
+            const input = document.getElementById('imageInput');
+            if (!input.files[0]) {
+                alert("请选择图片");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('image', input.files[0]);
+
+            fetch('/api/describe_image', {
+                method: 'POST',
+                body: formData
+            })
+                .then(res => res.json())
+                .then(data => {
+                    const resultEl = document.getElementById('result');
+                    if (data.description) {
+                        resultEl.innerText = data.description;
+                    } else {
+                        resultEl.innerText = "返回格式不对：" + JSON.stringify(data, null, 2);
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('result').innerText = "请求失败：" + err;
+                });
+        }
+    </script>
+</body>
+</html>

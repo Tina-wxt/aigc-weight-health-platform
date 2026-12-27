@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>冬季瘦身计划详情</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: "#4F46E5",
+              secondary: "#10B981",
+            },
+            borderRadius: {
+              none: "0px",
+              sm: "4px",
+              DEFAULT: "8px",
+              md: "12px",
+              lg: "16px",
+              xl: "20px",
+              "2xl": "24px",
+              "3xl": "32px",
+              full: "9999px",
+              button: "8px",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        background: url('background.jpg') no-repeat center center fixed;
+        background-size: cover;
+        margin: 0;
+        font-family: Arial, sans-serif;
+        position: relative;
+      }
+
+      body::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.6); /* 调整透明度和亮度 */
+        z-index: -1;
+      }
+
+      :where([class^="ri-"])::before { content: "\f3c2"; }
+      input[type="number"]::-webkit-inner-spin-button,
+      input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+      }
+      .tab-active {
+      color: #4F46E5;
+      border-bottom: 2px solid #4F46E5;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50">
+    <div class="fixed top-4 left-4">
+        <button
+            onclick="location.href='user.html'"
+            class="flex items-center space-x-2 bg-white px-4 py-2 rounded-full shadow hover:bg-gray-100 transition"
+        >
+            <i class="ri-arrow-left-line text-primary"></i>
+            <span class="text-primary font-medium">返回</span>
+        </button>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 py-8">
+      <div
+        class="bg-white rounded-lg shadow-sm p-6 mb-6 border-t-4 border-primary"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <h1 class="text-2xl font-bold text-gray-800 flex items-center">
+            <i class="ri-award-line text-primary mr-2"></i>
+            冬季瘦身计划
+          </h1>
+          <div
+            class="flex items-center space-x-2 bg-orange-50 px-3 py-1 rounded-full"
+          >
+            <i class="ri-fire-line text-orange-500"></i>
+            <span class="text-gray-700 font-medium">目标：75kg → 65kg</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between mb-6">
+          <span class="text-gray-600">周期：2024-12-01 ~ 2025-02-28</span>
+          <div class="flex items-center">
+            <span class="text-primary mr-2">完成度：65%</span>
+            <div class="relative group">
+              <i class="ri-information-line text-gray-400 cursor-pointer"></i>
+              <div
+                class="absolute right-0 bottom-full mb-2 w-64 bg-white p-3 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10"
+              >
+                <p class="text-sm text-gray-600 mb-2">计划进度详情：</p>
+                <div class="space-y-2">
+                  <div>
+                    <div class="flex justify-between text-xs mb-1">
+                      <span>体重目标</span>
+                      <span>80%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-1.5">
+                      <div
+                        class="bg-primary h-1.5 rounded-full"
+                        style="width: 80%"
+                      ></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs mb-1">
+                      <span>运动计划</span>
+                      <span>70%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-1.5">
+                      <div
+                        class="bg-primary h-1.5 rounded-full"
+                        style="width: 70%"
+                      ></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs mb-1">
+                      <span>饮食控制</span>
+                      <span>60%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-1.5">
+                      <div
+                        class="bg-primary h-1.5 rounded-full"
+                        style="width: 60%"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-2 mb-6">
+          <div class="bg-primary h-2 rounded-full" style="width: 65%"></div>
+        </div>
+        <div class="border-b border-gray-200">
+          <div class="flex space-x-8">
+            <button
+              class="tab-active px-4 py-2 text-sm font-medium cursor-pointer"
+              onclick="switchTab('sport')"
+            >
+              运动计划
+            </button>
+            <button
+              class="px-4 py-2 text-sm font-medium text-gray-500 cursor-pointer"
+              onclick="switchTab('diet')"
+            >
+              饮食计划
+            </button>
+          </div>
+        </div>
+        <div id="sportPlan" class="mt-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div
+              class="bg-gray-50 p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow flex flex-col"
+            >
+              <h3 class="text-lg font-medium mb-4 flex items-center">
+                <i class="ri-target-line mr-2 text-primary"></i>
+                每周运动目标
+              </h3>
+              <div class="space-y-4 mb-auto">
+                <div class="flex items-center">
+                  <i
+                    class="ri-calendar-line w-8 h-8 flex items-center justify-center text-primary"
+                  ></i>
+                  <span class="ml-2">频率：每周 4-5 次</span>
+                </div>
+                <div class="flex items-center">
+                  <i
+                    class="ri-time-line w-8 h-8 flex items-center justify-center text-primary"
+                  ></i>
+                  <span class="ml-2">时长：每次 45-60 分钟</span>
+                </div>
+              </div>
+              <div class="mt-4 rounded-lg overflow-hidden h-40">
+                <img
+                  src="https://public.readdy.ai/ai/img_res/a97db024481b0ae961068a598adbd741.jpg"
+                  alt="室内运动目标"
+                  class="w-full h-full object-cover object-top"
+                />
+              </div>
+            </div>
+            <div
+              class="bg-gray-50 p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow flex flex-col"
+            >
+              <h3 class="text-lg font-medium mb-4 flex items-center">
+                <i class="ri-heart-pulse-line mr-2 text-primary"></i>
+                推荐运动项目
+              </h3>
+              <div class="grid grid-cols-2 gap-4 mb-auto">
+                <div
+                  class="flex items-center p-2 bg-white rounded-lg shadow-sm"
+                >
+                  <i
+                    class="ri-home-gym-line w-8 h-8 flex items-center justify-center text-primary"
+                  ></i>
+                  <span class="ml-2">室内健身</span>
+                </div>
+                <div
+                  class="flex items-center p-2 bg-white rounded-lg shadow-sm"
+                >
+                  <i
+                    class="ri-yoga-line w-8 h-8 flex items-center justify-center text-primary"
+                  ></i>
+                  <span class="ml-2">瑜伽</span>
+                </div>
+                <div
+                  class="flex items-center p-2 bg-white rounded-lg shadow-sm"
+                >
+                  <i
+                    class="ri-boxing-line w-8 h-8 flex items-center justify-center text-primary"
+                  ></i>
+                  <span class="ml-2">拳击操</span>
+                </div>
+                <div
+                  class="flex items-center p-2 bg-white rounded-lg shadow-sm"
+                >
+                  <i
+                    class="ri-walk-line w-8 h-8 flex items-center justify-center text-primary"
+                  ></i>
+                  <span class="ml-2">室内步行</span>
+                </div>
+              </div>
+              <div class="mt-4 rounded-lg overflow-hidden h-40">
+                <img
+                  src="https://public.readdy.ai/ai/img_res/034e9d3505bd1283fed0fd49d472a646.jpg"
+                  alt="室内运动项目"
+                  class="w-full h-full object-cover object-top"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="mt-8 bg-white p-6 rounded-lg shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-medium flex items-center">
+                <i class="ri-line-chart-line mr-2 text-primary"></i>
+                体重变化趋势
+              </h3>
+              <div class="flex items-center space-x-2">
+                <button
+                  id="addWeightBtn"
+                  class="px-3 py-1 bg-primary text-white rounded-button flex items-center space-x-1 shadow-sm hover:shadow-md transition-shadow text-sm whitespace-nowrap"
+                >
+                  <i class="ri-add-line"></i>
+                  <span>记录体重</span>
+                </button>
+              </div>
+            </div>
+            <div id="weightChart" class="w-full h-64"></div>
+
+            <!-- 记录体重弹窗 -->
+            <div
+              id="weightModal"
+              class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+            >
+              <div class="bg-white rounded-lg p-6 w-full max-w-sm">
+                <div class="flex justify-between items-center mb-4">
+                  <h3 class="text-lg font-medium">记录今日体重</h3>
+                  <button
+                    class="close-weight-modal text-gray-500 hover:text-gray-700"
+                  >
+                    <i class="ri-close-line text-xl"></i>
+                  </button>
+                </div>
+                <div class="mb-6">
+                  <label class="block text-sm font-medium text-gray-700 mb-2"
+                    >体重 (kg)</label
+                  >
+                  <div class="flex items-center">
+                    <input
+                      type="number"
+                      id="weightInput"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                      placeholder="请输入体重"
+                      step="0.1"
+                      min="30"
+                      max="200"
+                    />
+                  </div>
+                  <p class="text-xs text-gray-500 mt-2">
+                    上次记录: 67.0 kg (2025-03-30)
+                  </p>
+                </div>
+                <div class="flex space-x-3">
+                  <button
+                    class="close-weight-modal flex-1 py-2 border border-gray-300 text-gray-700 rounded-button whitespace-nowrap"
+                  >
+                    取消
+                  </button>
+                  <button
+                    id="saveWeightBtn"
+                    class="flex-1 py-2 bg-primary text-white rounded-button whitespace-nowrap"
+                  >
+                    保存
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-8">
+            <h3 class="text-lg font-medium mb-4 flex items-center">
+              <i class="ri-calendar-check-line mr-2 text-primary"></i>
+              运动记录
+            </h3>
+            <div class="bg-gray-50 p-6 rounded-lg shadow-sm">
+              <div id="calendar" class="grid grid-cols-7 gap-2">
+                <!-- 日历将通过 JS 动态生成 -->
+              </div>
+              <div class="mt-6 rounded-lg overflow-hidden h-48">
+                <img
+                  src="https://public.readdy.ai/ai/img_res/4489d8265d9a169829e7bc5e4bf2cd5d.jpg"
+                  alt="冬季室内运动记录"
+                  class="w-full h-full object-cover object-top"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="dietPlan" class="mt-6 hidden">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div
+              class="bg-gray-50 p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow flex flex-col"
+            >
+              <h3 class="text-lg font-medium mb-4 flex items-center">
+                <i class="ri-restaurant-line mr-2 text-primary"></i>
+                每日摄入建议
+              </h3>
+              <div class="space-y-4 mb-auto">
+                <div
+                  class="flex items-center p-2 bg-white rounded-lg shadow-sm"
+                >
+                  <i
+                    class="ri-calories-line w-8 h-8 flex items-center justify-center text-primary"
+                  ></i>
+                  <span class="ml-2">总热量：1800-2000 卡路里</span>
+                </div>
+                <div>
+                  <h4 class="text-sm font-medium mb-2 mt-4">营养素比例</h4>
+                  <div id="nutritionChart" class="w-full h-48"></div>
+                </div>
+              </div>
+              <div class="mt-4 rounded-lg overflow-hidden h-40">
+                <img
+                  src="https://public.readdy.ai/ai/img_res/0e364270c78d3049b8be9339bea5b74b.jpg"
+                  alt="冬季营养摄入"
+                  class="w-full h-full object-cover object-top"
+                />
+              </div>
+            </div>
+            <div
+              class="bg-gray-50 p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow flex flex-col"
+            >
+              <h3 class="text-lg font-medium mb-4 flex items-center">
+                <i class="ri-restaurant-2-line mr-2 text-primary"></i>
+                餐段安排
+              </h3>
+              <div class="space-y-4 mb-auto">
+                <div
+                  class="flex items-center p-2 bg-white rounded-lg shadow-sm"
+                >
+                  <i
+                    class="ri-sun-line w-8 h-8 flex items-center justify-center text-primary"
+                  ></i>
+                  <div class="ml-2">
+                    <span class="font-medium">早餐</span>
+                    <p class="text-sm text-gray-600">燕麦粥 + 坚果 + 热牛奶</p>
+                  </div>
+                </div>
+                <div
+                  class="flex items-center p-2 bg-white rounded-lg shadow-sm"
+                >
+                  <i
+                    class="ri-sun-foggy-line w-8 h-8 flex items-center justify-center text-primary"
+                  ></i>
+                  <div class="ml-2">
+                    <span class="font-medium">午餐</span>
+                    <p class="text-sm text-gray-600">红薯 + 鸡胸肉 + 蔬菜汤</p>
+                  </div>
+                </div>
+                <div
+                  class="flex items-center p-2 bg-white rounded-lg shadow-sm"
+                >
+                  <i
+                    class="ri-moon-line w-8 h-8 flex items-center justify-center text-primary"
+                  ></i>
+                  <div class="ml-2">
+                    <span class="font-medium">晚餐</span>
+                    <p class="text-sm text-gray-600">温沙拉 + 豆腐 + 水果</p>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-4 rounded-lg overflow-hidden h-40">
+                <img
+                  src="https://public.readdy.ai/ai/img_res/4ab0e0bda20c13e4f9b86d648ff3d131.jpg"
+                  alt="冬季餐段安排"
+                  class="w-full h-full object-cover object-top"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="mt-8">
+            <h3 class="text-lg font-medium mb-4 flex items-center">
+              <i class="ri-restaurant-line mr-2 text-primary"></i>
+              食物记录
+            </h3>
+            <div class="flex items-center space-x-4 mb-4">
+              <div class="flex-1 relative">
+                <input
+                  type="text"
+                  id="foodSearchInput"
+                  placeholder="搜索食物"
+                  class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-primary shadow-sm"
+                />
+                <i
+                  class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                ></i>
+              </div>
+              <button
+                id="addFoodBtn"
+                class="px-4 py-2 bg-primary text-white rounded-button flex items-center space-x-2 shadow-sm hover:shadow-md transition-shadow whitespace-nowrap"
+              >
+                <i class="ri-add-line"></i>
+                <span>添加记录</span>
+              </button>
+            </div>
+            <div class="bg-gray-50 p-6 rounded-lg shadow-sm">
+              <div id="foodRecords" class="mb-4">
+                <!-- 食物记录将通过 JS 动态生成 -->
+              </div>
+              <div class="rounded-lg overflow-hidden h-48">
+                <img
+                  src="https://public.readdy.ai/ai/img_res/30fd96a4b1a814318c8d08610ee87494.jpg"
+                  alt="冬季食物记录"
+                  class="w-full h-full object-cover object-top"
+                />
+              </div>
+            </div>
+
+            <!-- 添加食物记录弹窗 -->
+            <div
+              id="foodModal"
+              class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+            >
+              <div class="bg-white rounded-lg p-6 w-full max-w-md">
+                <div class="flex justify-between items-center mb-4">
+                  <h3 class="text-lg font-medium">添加食物记录</h3>
+                  <button
+                    class="close-food-modal text-gray-500 hover:text-gray-700"
+                  >
+                    <i class="ri-close-line text-xl"></i>
+                  </button>
+                </div>
+                <div class="space-y-4 mb-6">
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2"
+                      >食物名称</label
+                    >
+                    <input
+                      type="text"
+                      id="foodNameInput"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                      placeholder="请输入食物名称"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2"
+                      >热量 (卡路里)</label
+                    >
+                    <input
+                      type="number"
+                      id="caloriesInput"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                      placeholder="请输入热量"
+                    />
+                  </div>
+                  <div class="grid grid-cols-3 gap-4">
+                    <div>
+                      <label
+                        class="block text-sm font-medium text-gray-700 mb-2"
+                        >蛋白质 (g)</label
+                      >
+                      <input
+                        type="number"
+                        id="proteinInput"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                        placeholder="蛋白质"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        class="block text-sm font-medium text-gray-700 mb-2"
+                        >碳水 (g)</label
+                      >
+                      <input
+                        type="number"
+                        id="carbsInput"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                        placeholder="碳水"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        class="block text-sm font-medium text-gray-700 mb-2"
+                        >脂肪 (g)</label
+                      >
+                      <input
+                        type="number"
+                        id="fatInput"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                        placeholder="脂肪"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2"
+                      >餐段</label
+                    >
+                    <div class="grid grid-cols-3 gap-2">
+                      <div class="flex items-center space-x-2">
+                        <input
+                          type="radio"
+                          id="breakfast"
+                          name="mealTime"
+                          value="早餐"
+                          class="w-4 h-4 text-primary"
+                          checked
+                        />
+                        <label for="breakfast">早餐</label>
+                      </div>
+                      <div class="flex items-center space-x-2">
+                        <input
+                          type="radio"
+                          id="lunch"
+                          name="mealTime"
+                          value="午餐"
+                          class="w-4 h-4 text-primary"
+                        />
+                        <label for="lunch">午餐</label>
+                      </div>
+                      <div class="flex items-center space-x-2">
+                        <input
+                          type="radio"
+                          id="dinner"
+                          name="mealTime"
+                          value="晚餐"
+                          class="w-4 h-4 text-primary"
+                        />
+                        <label for="dinner">晚餐</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex space-x-3">
+                  <button
+                    class="close-food-modal flex-1 py-2 border border-gray-300 text-gray-700 rounded-button whitespace-nowrap"
+                  >
+                    取消
+                  </button>
+                  <button
+                    id="saveFoodBtn"
+                    class="flex-1 py-2 bg-primary text-white rounded-button whitespace-nowrap"
+                  >
+                    保存
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="fixed bottom-8 right-8 flex space-x-4">
+        <button
+          id="shareBtn"
+          class="w-12 h-12 bg-white shadow-lg rounded-full flex items-center justify-center cursor-pointer hover:bg-gray-50"
+        >
+          <i class="ri-share-line text-primary"></i>
+        </button>
+        <button
+          id="notificationBtn"
+          class="w-12 h-12 bg-white shadow-lg rounded-full flex items-center justify-center cursor-pointer hover:bg-gray-50"
+        >
+          <i class="ri-notification-line text-primary"></i>
+        </button>
+        <button
+          id="supportBtn"
+          class="w-12 h-12 bg-primary shadow-lg rounded-full flex items-center justify-center cursor-pointer hover:bg-primary/90"
+        >
+          <i class="ri-customer-service-line text-white"></i>
+        </button>
+
+        <!-- 分享弹窗 -->
+        <div
+          id="shareModal"
+          class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+        >
+          <div class="bg-white rounded-lg p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-lg font-medium">分享减重计划</h3>
+              <button class="close-modal text-gray-500 hover:text-gray-700">
+                <i class="ri-close-line text-xl"></i>
+              </button>
+            </div>
+            <div class="grid grid-cols-4 gap-4 mb-6">
+              <div class="flex flex-col items-center">
+                <div
+                  class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mb-2"
+                >
+                  <i class="ri-wechat-fill text-green-600 text-xl"></i>
+                </div>
+                <span class="text-xs">微信</span>
+              </div>
+              <div class="flex flex-col items-center">
+                <div
+                  class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mb-2"
+                >
+                  <i class="ri-weibo-fill text-red-500 text-xl"></i>
+                </div>
+                <span class="text-xs">微博</span>
+              </div>
+              <div class="flex flex-col items-center">
+                <div
+                  class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mb-2"
+                >
+                  <i class="ri-qq-fill text-blue-500 text-xl"></i>
+                </div>
+                <span class="text-xs">QQ</span>
+              </div>
+              <div class="flex flex-col items-center">
+                <div
+                  class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mb-2"
+                >
+                  <i class="ri-link text-gray-600 text-xl"></i>
+                </div>
+                <span class="text-xs">复制链接</span>
+              </div>
+            </div>
+            <div class="border-t pt-4">
+              <button
+                class="w-full py-2 bg-primary text-white rounded-button flex items-center justify-center space-x-2 shadow-sm hover:shadow-md transition-shadow whitespace-nowrap"
+              >
+                <i class="ri-qr-code-line"></i>
+                <span>生成二维码</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 通知弹窗 -->
+        <div
+          id="notificationModal"
+          class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+        >
+          <div
+            class="bg-white rounded-lg p-6 w-full max-w-md max-h-[80vh] overflow-y-auto"
+          >
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-lg font-medium">通知中心</h3>
+              <button class="close-modal text-gray-500 hover:text-gray-700">
+                <i class="ri-close-line text-xl"></i>
+              </button>
+            </div>
+            <div class="space-y-4">
+              <div class="p-3 bg-blue-50 rounded-lg border-l-4 border-primary">
+                <div class="flex items-start">
+                  <i class="ri-calendar-check-line text-primary mt-1"></i>
+                  <div class="ml-3">
+                    <p class="font-medium">今日运动提醒</p>
+                    <p class="text-sm text-gray-600">
+                      别忘了完成今天的45分钟室内健身计划
+                    </p>
+                    <p class="text-xs text-gray-500 mt-1">2025-03-30 08:00</p>
+                  </div>
+                </div>
+              </div>
+              <div
+                class="p-3 bg-green-50 rounded-lg border-l-4 border-secondary"
+              >
+                <div class="flex items-start">
+                  <i class="ri-award-line text-secondary mt-1"></i>
+                  <div class="ml-3">
+                    <p class="font-medium">目标达成</p>
+                    <p class="text-sm text-gray-600">
+                      恭喜你已连续完成7天的运动计划！
+                    </p>
+                    <p class="text-xs text-gray-500 mt-1">2025-03-29 20:30</p>
+                  </div>
+                </div>
+              </div>
+              <div class="p-3 bg-gray-50 rounded-lg">
+                <div class="flex items-start">
+                  <i class="ri-scales-line text-gray-500 mt-1"></i>
+                  <div class="ml-3">
+                    <p class="font-medium">体重记录提醒</p>
+                    <p class="text-sm text-gray-600">
+                      已有5天未更新体重数据，请及时记录
+                    </p>
+                    <p class="text-xs text-gray-500 mt-1">2025-03-28 09:15</p>
+                  </div>
+                </div>
+              </div>
+              <div class="p-3 bg-gray-50 rounded-lg">
+                <div class="flex items-start">
+                  <i class="ri-restaurant-line text-gray-500 mt-1"></i>
+                  <div class="ml-3">
+                    <p class="font-medium">饮食建议</p>
+                    <p class="text-sm text-gray-600">
+                      冬季减重期间，建议增加蛋白质摄入，控制碳水摄入
+                    </p>
+                    <p class="text-xs text-gray-500 mt-1">2025-03-27 12:00</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 客服支持弹窗 -->
+        <div
+          id="supportModal"
+          class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+        >
+          <div class="bg-white rounded-lg p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-lg font-medium">客服支持</h3>
+              <button class="close-modal text-gray-500 hover:text-gray-700">
+                <i class="ri-close-line text-xl"></i>
+              </button>
+            </div>
+            <div class="mb-6">
+              <div class="flex items-center justify-center mb-4">
+                <div
+                  class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center"
+                >
+                  <i
+                    class="ri-customer-service-2-line text-primary text-2xl"
+                  ></i>
+                </div>
+              </div>
+              <div class="text-center mb-6">
+                <p class="text-gray-600 mb-2">
+                  有任何问题，请联系我们的专业健身顾问
+                </p>
+                <p class="font-medium text-primary">工作时间: 8:00-22:00</p>
+              </div>
+              <div class="space-y-3">
+                <button
+                  class="w-full py-3 bg-primary text-white rounded-button flex items-center justify-center space-x-2 shadow-sm hover:shadow-md transition-shadow whitespace-nowrap"
+                >
+                  <i class="ri-message-3-line"></i>
+                  <span>在线咨询</span>
+                </button>
+                <button
+                  class="w-full py-3 border border-primary text-primary bg-white rounded-button flex items-center justify-center space-x-2 shadow-sm hover:shadow-md transition-shadow whitespace-nowrap"
+                >
+                  <i class="ri-phone-line"></i>
+                  <span>电话咨询: 400-888-7777</span>
+                </button>
+              </div>
+            </div>
+            <div class="border-t pt-4">
+              <h4 class="font-medium mb-3">常见问题</h4>
+              <div class="space-y-2">
+                <div
+                  class="p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100"
+                >
+                  <p class="font-medium">如何调整我的减重目标？</p>
+                </div>
+                <div
+                  class="p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100"
+                >
+                  <p class="font-medium">冬季减重有哪些注意事项？</p>
+                </div>
+                <div
+                  class="p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100"
+                >
+                  <p class="font-medium">如何查看历史运动记录？</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      // Mock 数据
+      const mockData = {
+        weightData: [
+          { date: "2024-12-01", weight: 75 },
+          { date: "2024-12-15", weight: 73.8 },
+          { date: "2025-01-01", weight: 72.5 },
+          { date: "2025-01-15", weight: 71.2 },
+          { date: "2025-01-30", weight: 70.0 },
+          { date: "2025-02-15", weight: 69.0 },
+          { date: "2025-03-01", weight: 68.2 },
+          { date: "2025-03-15", weight: 67.5 },
+          { date: "2025-03-30", weight: 67.0 },
+        ],
+        exerciseRecords: [
+          { date: "2025-03-15", duration: 45, calories: 320, type: "室内健身" },
+          { date: "2025-03-16", duration: 60, calories: 380, type: "瑜伽" },
+          { date: "2025-03-18", duration: 50, calories: 420, type: "拳击操" },
+          { date: "2025-03-20", duration: 45, calories: 350, type: "室内步行" },
+          { date: "2025-03-22", duration: 55, calories: 400, type: "拳击操" },
+          { date: "2025-03-24", duration: 60, calories: 390, type: "瑜伽" },
+          { date: "2025-03-26", duration: 45, calories: 330, type: "室内健身" },
+          { date: "2025-03-28", duration: 50, calories: 360, type: "室内步行" },
+          { date: "2025-03-30", duration: 60, calories: 410, type: "拳击操" },
+        ],
+        foodRecords: [
+          { name: "燕麦粥", calories: 150, protein: 5, carbs: 27, fat: 2.5 },
+          { name: "红薯", calories: 112, protein: 2, carbs: 26, fat: 0.1 },
+          { name: "蔬菜汤", calories: 85, protein: 3, carbs: 15, fat: 2 },
+          { name: "豆腐", calories: 144, protein: 17, carbs: 3, fat: 8 },
+          { name: "热姜茶", calories: 45, protein: 0, carbs: 11, fat: 0 },
+          { name: "鸡胸肉", calories: 165, protein: 31, carbs: 0, fat: 3.6 },
+          { name: "藜麦沙拉", calories: 120, protein: 4, carbs: 21, fat: 1.9 },
+          { name: "坚果混合", calories: 170, protein: 5, carbs: 7, fat: 15 },
+        ],
+      };
+      // 初始化体重图表
+      const weightChart = echarts.init(document.getElementById("weightChart"));
+      const weightOption = {
+        animation: false,
+        grid: { top: 20, right: 20, bottom: 20, left: 40 },
+        tooltip: {
+          trigger: "axis",
+          backgroundColor: "rgba(255, 255, 255, 0.9)",
+          borderColor: "#E5E7EB",
+          textStyle: { color: "#1f2937" },
+          formatter: function (params) {
+            return `${params[0].name}<br/>体重: <b>${params[0].value}kg</b>`;
+          },
+        },
+        xAxis: {
+          type: "category",
+          data: mockData.weightData.map((item) => item.date),
+          axisLine: { lineStyle: { color: "#E5E7EB" } },
+          axisTick: { show: false },
+        },
+        yAxis: {
+          type: "value",
+          min: 65,
+          max: 75,
+          axisLine: { show: false },
+          axisTick: { show: false },
+          splitLine: { lineStyle: { color: "#E5E7EB" } },
+        },
+        series: [
+          {
+            data: mockData.weightData.map((item) => item.weight),
+            type: "line",
+            smooth: true,
+            symbol: "circle",
+            symbolSize: 8,
+            itemStyle: {
+              color: "#4F46E5",
+              borderColor: "#fff",
+              borderWidth: 2,
+            },
+            lineStyle: { color: "rgba(87, 181, 231, 1)", width: 3 },
+            areaStyle: {
+              color: {
+                type: "linear",
+                x: 0,
+                y: 0,
+                x2: 0,
+                y2: 1,
+                colorStops: [
+                  {
+                    offset: 0,
+                    color: "rgba(87, 181, 231, 0.2)",
+                  },
+                  {
+                    offset: 1,
+                    color: "rgba(87, 181, 231, 0)",
+                  },
+                ],
+              },
+            },
+          },
+        ],
+      };
+      weightChart.setOption(weightOption);
+      // 初始化营养图表
+      const nutritionChart = echarts.init(document.getElementById("nutritionChart"));
+      const nutritionOption = {
+        animation: false,
+        series: [
+          {
+            type: "pie",
+            radius: ["40%", "70%"],
+            itemStyle: {
+              borderRadius: 6,
+            },
+            label: {
+              formatter: "{b}: {d}%",
+            },
+            data: [
+              {
+                value: 40,
+                name: "蛋白质",
+                itemStyle: { color: "rgba(87, 181, 231, 1)" },
+              },
+              {
+                value: 45,
+                name: "碳水",
+                itemStyle: { color: "rgba(141, 211, 199, 1)" },
+              },
+              {
+                value: 15,
+                name: "脂肪",
+                itemStyle: { color: "rgba(251, 191, 114, 1)" },
+              },
+            ],
+          },
+        ],
+      };
+      nutritionChart.setOption(nutritionOption);
+      // Tab 切换
+      function switchTab(tab) {
+        const sportPlan = document.getElementById("sportPlan");
+        const dietPlan = document.getElementById("dietPlan");
+        const tabs = document.querySelectorAll(".tab-active");
+        tabs.forEach((t) => t.classList.remove("tab-active"));
+        if (tab === "sport") {
+          sportPlan.classList.remove("hidden");
+          dietPlan.classList.add("hidden");
+          event.target.classList.add("tab-active");
+        } else {
+          sportPlan.classList.add("hidden");
+          dietPlan.classList.remove("hidden");
+          event.target.classList.add("tab-active");
+        }
+      }
+      // 生成日历
+      function generateCalendar() {
+        const calendar = document.getElementById("calendar");
+        const weekDays = ["日", "一", "二", "三", "四", "五", "六"];
+        // 添加星期标题
+        weekDays.forEach((day) => {
+          const dayElement = document.createElement("div");
+          dayElement.className = "text-center text-sm font-medium text-gray-600 py-2";
+          dayElement.textContent = day;
+          calendar.appendChild(dayElement);
+        });
+        // 添加日期
+        const today = new Date();
+        const daysInMonth = new Date(
+          today.getFullYear(),
+          today.getMonth() + 1,
+          0,
+        ).getDate();
+        const firstDay = new Date(today.getFullYear(), today.getMonth(), 1).getDay();
+        // 添加空白天数
+        for (let i = 0; i < firstDay; i++) {
+          const emptyDay = document.createElement("div");
+          calendar.appendChild(emptyDay);
+        }
+        // 添加月份天数
+        for (let i = 1; i <= daysInMonth; i++) {
+          const dayElement = document.createElement("div");
+          dayElement.className =
+            "text-center p-2 cursor-pointer hover:bg-gray-100 rounded-lg transition-colors";
+          // 检查是否有运动记录
+          const hasExercise = mockData.exerciseRecords.some((record) => {
+            const recordDate = new Date(record.date);
+            return (
+              recordDate.getDate() === i &&
+              recordDate.getMonth() === today.getMonth() &&
+              recordDate.getFullYear() === today.getFullYear()
+            );
+          });
+          if (hasExercise) {
+            dayElement.className += " border-2 border-secondary";
+            dayElement.innerHTML = `<span>${i}</span><div class="w-4 h-4 bg-secondary rounded-full mx-auto mt-1"></div>`;
+          } else if (i === today.getDate()) {
+            dayElement.className += " bg-primary text-white hover:bg-primary/90";
+            dayElement.textContent = i;
+          } else {
+            dayElement.textContent = i;
+          }
+          dayElement.addEventListener("click", () => {
+            showExerciseDetails(i);
+          });
+          calendar.appendChild(dayElement);
+        }
+      }
+      // 显示运动详情
+      function showExerciseDetails(day) {
+        const today = new Date();
+        const selectedDate = new Date(today.getFullYear(), today.getMonth(), day);
+        const formattedDate = selectedDate.toISOString().split("T")[0];
+        const exercise = mockData.exerciseRecords.find(
+          (record) => record.date === formattedDate,
+        );
+        if (exercise) {
+          const detailsHTML = `
+      <div class="mt-4 p-4 bg-white rounded-lg shadow-sm">
+      <h4 class="font-medium text-primary">${formattedDate} 运动记录</h4>
+      <div class="mt-2 grid grid-cols-3 gap-2">
+      <div class="bg-gray-50 p-2 rounded-lg text-center">
+      <div class="text-sm text-gray-600">类型</div>
+      <div class="font-medium">${exercise.type}</div>
+      </div>
+      <div class="bg-gray-50 p-2 rounded-lg text-center">
+      <div class="text-sm text-gray-600">时长</div>
+      <div class="font-medium">${exercise.duration} 分钟</div>
+      </div>
+      <div class="bg-gray-50 p-2 rounded-lg text-center">
+      <div class="text-sm text-gray-600">消耗</div>
+      <div class="font-medium">${exercise.calories} 卡路里</div>
+      </div>
+      </div>
+      </div>
+      `;
+          const detailsContainer = document.createElement("div");
+          detailsContainer.id = "exerciseDetails";
+          detailsContainer.innerHTML = detailsHTML;
+          const existingDetails = document.getElementById("exerciseDetails");
+          if (existingDetails) {
+            existingDetails.remove();
+          }
+          document
+            .getElementById("calendar")
+            .parentNode.appendChild(detailsContainer);
+        }
+      }
+      generateCalendar();
+      // 响应式处理
+      window.addEventListener("resize", () => {
+        weightChart.resize();
+        nutritionChart.resize();
+      });
+      // 生成食物记录
+      function generateFoodRecords() {
+        const foodRecordsContainer = document.getElementById("foodRecords");
+        if (!foodRecordsContainer) return;
+        const foodRecordsHTML = mockData.foodRecords
+          .map(
+            (food) => `
+      <div class="flex items-center justify-between p-3 bg-white rounded-lg shadow-sm mb-2 hover:shadow-md transition-shadow">
+      <div class="flex items-center">
+      <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+      <i class="ri-restaurant-line text-primary"></i>
+      </div>
+      <div class="ml-3">
+      <div class="font-medium">${food.name}</div>
+      <div class="text-xs text-gray-500">蛋白质: ${food.protein}g | 碳水: ${food.carbs}g | 脂肪: ${food.fat}g</div>
+      </div>
+      </div>
+      <div class="text-lg font-medium text-primary">${food.calories} 卡路里</div>
+      </div>
+      `,
+          )
+          .join("");
+        foodRecordsContainer.innerHTML = foodRecordsHTML;
+      }
+      // 页面加载完成后执行
+      document.addEventListener("DOMContentLoaded", () => {
+        generateFoodRecords();
+      });
+    </script>
+  </body>
+</html>

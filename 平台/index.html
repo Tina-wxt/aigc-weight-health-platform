@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>科学减肥 - 首页</title>
+    <style>
+        * {
+            padding: 0;
+            margin: 0;
+        }
+
+        body {
+            background: #e4e9f5;
+            transition: background-color 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: #1a1a1a;
+        }
+
+        .shell {
+            width: 100%;
+            position: relative;
+            padding: 80px 0;
+            transition: 0.3s ease 0s;
+            background-attachment: fixed;
+            background-size: cover;
+        }
+
+        .shell:before {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(99, 99, 99, 0.8);
+            content: "";
+        }
+
+        .header {
+            width: 100%;
+            text-align: center;
+            margin-bottom: 80px;
+            position: relative;
+        }
+
+        .title {
+            color: #fff;
+            font-size: 56px;
+            font-weight: normal;
+            margin: 0;
+        }
+
+        .timeline {
+            display: flex;
+            margin: 0 auto;
+            flex-wrap: wrap;
+            flex-direction: column;
+            max-width: 900px;
+            position: relative;
+        }
+
+        .content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 100%;
+            position: relative;
+        }
+
+        .content-title {
+            font-weight: normal;
+            font-size: 86px;
+            margin: 0 0 30px 0;
+            transition: 0.4s;
+            padding: 0 10px;
+            box-sizing: border-box;
+            color: #fff;
+            order: -2;
+            position: relative;
+            z-index: 2;
+        }
+
+        .content-desc {
+            margin: 15px 0 0 0;
+            font-size: 20px;
+            box-sizing: border-box;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 35px;
+            position: relative;
+            z-index: 2;
+            text-align: justify;
+        }
+
+        .timeline:before {
+            position: absolute;
+            left: 50%;
+            width: 2px;
+            height: 100%;
+            margin-left: -1px;
+            content: "";
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .item {
+            padding: 60px 0;
+            opacity: 0.3;
+            filter: blur(2px);
+            transition: 0.5s;
+            box-sizing: border-box;
+            width: calc(50% - 60px);
+            display: flex;
+            position: relative;
+            transform: translateY(-100px);
+        }
+
+        .item:before {
+            content: attr(data-text);
+            letter-spacing: 4px;
+            width: 100%;
+            position: absolute;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 18px;
+            border-left: 3px solid rgba(255, 255, 255, 0.5);
+            top: 70%;
+            margin-top: -5px;
+            padding-left: 20px;
+            opacity: 0;
+            right: calc(-100% - 76px);
+            font: 900 25px '';
+            letter-spacing: 6px;
+        }
+
+        .item:nth-child(even) {
+            align-self: flex-end;
+        }
+
+        .item:nth-child(even):before {
+            right: auto;
+            text-align: right;
+            left: calc(-100% - 56px);
+            padding-left: 0;
+            border-left: none;
+            border-right: 2px solid rgba(255, 255, 255, 0.5);
+            padding-right: 15px;
+        }
+
+        .item--active {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0px);
+        }
+
+        .item--active:before {
+            top: 50%;
+            transition: 0.3s all 0.2s;
+            opacity: 1;
+        }
+
+        .item--active .content-title {
+            margin: 0 0 20px 0;
+        }
+
+        .img {
+            max-width: 100%;
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            height: auto;
+            transform: scale(1.1);
+            transition: transform 0.5s ease;
+            margin: 0 0 20px 0;
+            order: -1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .item--active .img {
+            transform: scale(1.2);
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 22px;
+            letter-spacing: 6px;
+            margin: 15px 0 0;
+            font-weight: normal;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .footer-content {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .footer-text {
+            font-size: 20px;
+            color: #fff;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .action-button {
+            font-size: 18px;
+            color: #fff;
+            text-decoration: none;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            display: inline-block;
+            padding: 10px 20px;
+            border: 2px solid #666;
+            border-radius: 5px;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .action-button:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        /* 暗色模式样式 */
+        body.dark-mode .shell:before {
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        body.dark-mode .action-button {
+            border-color: #4CAF50;
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+
+        body.dark-mode .action-button:hover {
+            background-color: rgba(76, 175, 80, 0.2);
+        }
+
+        @media only screen and (max-width: 767px) {
+            .item {
+                align-self: baseline !important;
+                width: 100%;
+                padding: 0 30px 150px 80px;
+            }
+
+            .item:before {
+                left: 10px !important;
+                padding: 0 !important;
+                top: 50px;
+                text-align: center !important;
+                width: 60px;
+                border: none !important;
+            }
+        }
+
+        .item:last-child {
+            padding-bottom: 40px;
+        }
+
+        @media only screen and (max-width: 767px) {
+            .timeline:before {
+                left: 40px;
+            }
+        }
+
+        .content-title,
+        .content-desc {
+            margin-top: 10px;
+            margin-left: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="shell" id="shell">
+        <div class="header">
+            <h2 class="title">国家喊你减肥啦！</h2>
+            <h3 class="subtitle">Lose Weight</h3>
+        </div>
+        <div class="timeline">
+            <div class="item" data-text="今年是体重管理年">
+                <div class="content">
+                    <h2 class="content-title">2025</h2>
+                    <img src="./1.png" alt="" class="img">
+                    <p class="content-desc">
+                        今年年初，国家卫生健康委员会发布了《2025年全民健康体重管理行动计划》，明确提出将体重管理作为年度重点健康工作之一，通过政策引导、健康教育、社区支持等多方面措施，帮助民众实现科学减重，预防肥胖相关疾病。
+                    </p>
+                </div>
+            </div>
+            <div class="item" data-text="你是否了解肥胖的危害？">
+                <div class="content">
+                    <h2 class="content-title"></h2>
+                    <img src="./2.png" alt="" class="img">
+                    <p class="content-desc">
+                        体重异常容易导致高血压、糖尿病、心脑血管、脂肪肝，甚至一部分的癌症也和体重异常有一定的关联。
+                    </p>
+                </div>
+            </div>
+            <div class="item" data-text="如何衡量是否肥胖？">
+                <div class="content">
+                    <h2 class="content-title"></h2>
+                    <img src="./3.png" alt="" class="img">
+                    <p class="content-desc">
+                        我们可以通过计算得到体质指数（BMI）等数据，来衡量人体的胖瘦程度。
+                    </p>
+                </div>
+            </div>
+            <div class="item" data-text="肥胖人群逐年增长！">
+                <div class="content">
+                    <h2 class="content-title"></h2>
+                    <img src="./4.png" alt="" class="img">
+                    <p class="content-desc">
+                        国家卫生健康委面向公众发布的《体重管理指导原则 (2024年版)》指出，有研究预测，如果得不到有效遏制，2030年我国成人超重肥胖率将达到70.5%，儿童超重肥胖率将达到31.8%。
+                    </p>
+                </div>
+            </div>
+            <div class="item" data-text="我们如何健康减肥？">
+                <div class="content">
+                    <h2 class="content-title"></h2>
+                    <img src="./5.png" alt="" class="img">
+                    <p class="content-desc">
+                        减肥要运动、饮食结合，运动上每周坚持做至少150分钟有氧运动，像跑步、游泳等，也可加些力量训练；饮食上控制热量，多吃蔬菜、水果、全谷物和优质蛋白，少吃油炸、甜品等，同时养成少食多餐等好习惯。健康饮食则强调食物多样性、营养均衡，多蒸煮炖，为身体提供必要营养，减肥与健康饮食结合，共同守护健康。
+                    </p>
+                </div>
+            </div>
+        </div>
+        <footer class="footer">
+            <div class="footer-content">
+                <p class="footer-text">你想知道自己是否肥胖吗，你想和我们一起健康减肥吗？</p>
+                <a href="oo.html" class="action-button">点击这里，立即行动！</a>
+            </div>
+        </footer>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.0/jquery.min.js"></script>
+    <script>
+        (function ($) {
+            $.fn.timeline = function () {
+                var selectors = {
+                    id: $(this),
+                    item: $(this).find(".item"),
+                    activeClass: "item--active",
+                    img: ".img"
+                };
+                // 将第一个时间轴项目激活，并设置时间轴背景图片为第一个项目的图片
+                selectors.item.eq(0).addClass(selectors.activeClass);
+                selectors.id.css(
+                    "background-image",
+                    "url(" +
+                    selectors.item.first()
+                        .find(selectors.img)
+                        .attr("src") +
+                    ")"
+                );
+                // 获取时间轴项目的总数
+                var itemLength = selectors.item.length;
+                // 当页面滚动时，触发滚动事件
+                $(window).scroll(function () {
+                    var max, min;
+                    // 获取页面滚动的距离
+                    var pos = $(this).scrollTop();
+                    selectors.item.each(function (i) {
+                        // 获取当前时间轴项目的最小和最大高度
+                        min = $(this).offset().top;
+                        max = $(this).height() + $(this).offset().top;
+                        var that = $(this);
+                        // 如果滚动到最后一个项目，并且超过了当前项目高度的一半
+                        // 则将最后一个项目设置为激活状态，并设置背景图片为最后一个项目的图片
+                        if (i == itemLength - 2 && pos > min + $(this).height() / 2) {
+                            selectors.item.removeClass(selectors.activeClass);
+                            selectors.id.css(
+                                "background-image",
+                                "url(" +
+                                selectors.item.last()
+                                    .find(selectors.img)
+                                    .attr("src") +
+                                ")"
+                            );
+                            selectors.item.last().addClass(selectors.activeClass);
+                        }
+                        // 如果当前滚动位置在当前项目的最小和最大高度之间
+                        // 则将当前项目设置为激活状态，并设置背景图片为当前项目的图片
+                        else if (pos <= max && pos >= min - window.innerHeight / 2) { // 提前触发的条件
+                            selectors.id.css(
+                                "background-image",
+                                "url(" +
+                                $(this).find(selectors.img).attr("src") +
+                                ")"
+                            );
+                            selectors.item.removeClass(selectors.activeClass);
+                            $(this).addClass(selectors.activeClass);
+                        }
+                    });
+                });
+            };
+        })(jQuery);
+
+        // 最后，我们调用 timeline 插件并传入时间轴的 ID 作为参数。
+        // 这将启用时间轴插件并为该时间轴绑定滚动事件。
+        $("#shell").timeline();
+
+        // 添加暗色模式支持
+        function checkDarkMode() {
+            if (localStorage.getItem('darkMode') === 'true') {
+                document.body.classList.add('dark-mode');
+            }
+        }
+
+        // 页面加载时检查暗色模式
+        window.addEventListener('load', checkDarkMode);
+    </script>
+</body>
+
+</html>

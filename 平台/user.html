@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的减重方案</title>
+    <link rel="stylesheet" href="userstyles.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        /* 页面背景样式 */
+        body {
+            background: url('background.jpg') no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.6); /* 调整透明度和亮度 */
+            z-index: -1;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.9); /* 设置容器透明度 */
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            margin: 20px auto;
+            max-width: 1200px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent; /* 设置外框为100%透明 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            width: 90%;
+            height: 90%;
+            background: rgba(255, 255, 255, 0.9); /* 保持内部卡片不透明 */
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .close-modal-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #f44336;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 14px;
+            z-index: 3; /* 确保关闭按钮在最上层 */
+        }
+
+        .close-modal-btn:hover {
+            background-color: #d32f2f;
+        }
+
+        .visualization-container img {
+            transition: transform 0.3s ease; /* 添加平滑缩放效果 */
+            cursor: grab; /* 默认光标为抓手 */
+        }
+
+        .badge-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* 确保图片填充满边框 */
+            border-radius: 50%; /* 保持圆形边框 */
+            background-color: white; /* 确保图片背景为白色 */
+        }
+
+        .badge-item {
+            background-color: white; /* 将徽章卡片背景颜色改为白色 */
+            border-radius: 10px; /* 保持圆角矩形 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease; /* 添加平滑过渡效果 */
+        }
+
+        .badge-item:hover {
+            transform: translateY(-5px); /* 悬停时上移 */
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2); /* 悬停时增加阴影 */
+        }
+
+        .badge-icon {
+            background-color: white; /* 内部填充颜色改为白色 */
+            border-radius: 50%;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .badge-icon img {
+            background-color: white; /* 确保图片背景为白色 */
+            border-radius: 50%;
+        }
+
+        /* 新增按钮激活状态样式 */
+       .view-btn.active {
+            background-color: #333; /* 深色背景 */
+            color: white;
+        }
+        .weight-chart-card {
+        height: 300px; /* 设置高度为300px，与.visualization-container一致 */
+    }
+    .chart-box {
+        padding: 20px; /* 可根据需要调整内边距 */
+    }
+    .chart-box h3 {
+        font-size: 16px; /* 可根据需要调整标题字体大小 */
+    }
+    .empty-chart-state p {
+        font-size: 14px; /* 可根据需要调整文本字体大小 */
+    }
+    .empty-chart-state.sub-text {
+        font-size: 12px; /* 可根据需要调整副标题字体大小 */
+    }
+    .weight-chart-card {
+    width: 300px; /* 调整宽度 */
+    height: 300px; /* 调整高度 */
+    }
+    #line - chart {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object - fit: contain;
+}
+#line-chart {
+    width: 150%;
+    height: 150%;
+    object-fit: contain; 
+     margin-left: 7px;/* 关键属性，使图片等比例缩放并完整显示在容器内 */
+}
+.empty-chart-state {
+    display: flex
+;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    min-height: 200px;
+    min-width: 300px;
+    margin-left: 57px;
+}
+.empty-chart-state .material-icons {
+    font-size: 48px;
+    color: #ccd1d9;
+    margin-bottom: 15px;
+}
+.empty-chart-state p {
+    margin: 5px 0;
+    color: #6c757d;
+    font-size: 16px;
+}
+.empty-chart-state .sub-text {
+    font-size: 14px;
+    color: #adb5bd;
+}
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- 用户信息面板 -->
+        <div class="user-profile">
+            <div class="profile-left">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <img src="Initial avatar.jpg" alt="用户头像" id="avatar">
+                    </div>
+                    <div class="user-details">
+                        <h1 id="user">用户名</h1>
+                    </div>
+                </div>
+            </div>
+            <div class="profile-right">
+                <div class="stat-item">
+                    <div class="stat-value blue">156</div>
+                    <div class="stat-label">运动打卡(次)</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value green">12.5</div>
+                    <div class="stat-label">总减重(kg)</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value red">286</div>
+                    <div class="stat-label">运动热量(kcal)</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value yellow">24</div>
+                </div>
+            </div>
+            <button class="edit-profile-btn" onclick="openEditProfile()">
+                <img src="编辑资料.png" alt="编辑资料" class="btn-icon">
+                编辑资料
+            </button>
+        </div>
+
+        <div id="editProfileModal" class="modal-overlay hidden">
+            <iframe src="编辑资料.html" class="modal-content"></iframe>
+            <button class="close-modal-btn" onclick="closeEditProfile()">关闭</button>
+        </div>
+
+        <!-- 成就徽章区域 -->
+        <div class="achievement-section">
+            <div class="section-header">
+                <div class="header-left">成就徽章</div>
+                <div class="header-right">
+                    <button class="icon-btn">
+                        <img src="时间.jpg" alt="时间">
+                    </button>
+                    <button class="icon-btn">
+                        <img src="帮助.png" alt="帮助">
+                    </button>
+                    <button class="generate-btn">
+                        <img src="生成徽章.png" alt="生成徽章" class="btn-icon">
+                        生成徽章
+                    </button>
+                </div>
+            </div>
+            <div class="badges-container">
+                <div class="badge-item">
+                    <div class="badge-icon">♀</div>
+                </div>
+                <div class="badge-item locked">
+                    <div class="badge-icon">🔒</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 体重数据区域 -->
+        <div class="weight-data-section">
+            <div class="current-weight-panel">
+                <div class="panel-header">
+                    <div class="header-left">当前体重数据</div>
+                    <div class="header-right">
+                        <span class="update-time">上次更新：<span id="current-time"></span></span>
+                        <button class="update-btn">更新数据</button>
+                    </div>
+                </div>
+                <div class="weight-stats">
+                    <div class="weight-stat-item current">
+                        <div class="stat-value" id="currentWeight">68.5<span class="unit">kg</span></div>
+                        <div class="stat-label">当前体重</div>
+                    </div>
+                    <div class="weight-stat-item decrease">
+                        <div class="stat-value">-2.5<span class="unit">kg</span></div>
+                        <div class="stat-label">本月变化</div>
+                    </div>
+                    <div class="weight-stat-item increase">
+                        <div class="stat-value">5.5<span class="unit">kg</span></div>
+                        <div class="stat-label">距离目标</div>
+                    </div>
+                </div>
+                <!-- 添加折线图卡片 -->
+                <div class="weight-chart-card">
+                    <div id="line-chart-container" class="chart-box">
+                      <h3  style="margin-left: 157px;">BMI折线图</h3>
+                      <div class="empty-chart-state">
+                        <i class="material-icons">timeline</i>
+                        <p>暂无数据记录</p>
+                        <p class="sub-text">登录后将显示您的BMI变化趋势</p>
+                      </div>
+                      <img id="line-chart" src="" alt="BMI Line Chart" style="display: none;" />
+                    </div>
+                </div>
+            </div>
+            <div class="body-visualization-panel">
+                <div class="panel-header">
+                    <div class="header-left">身体数据可视化</div>
+                    <div class="view-controls">
+                        <button class="view-btn active" data-view="front">正面</button>
+                        <button class="view-btn" data-view="side">侧面</button>
+                        <button class="view-btn" data-view="back">背面</button>
+                    </div>
+                </div>
+                <div class="visualization-container">
+                    <img src="身体数据可视化.png" alt="身体数据可视化" data-view="front">
+                    <img src="侧面.png" alt="身体数据可视化" data-view="side" class="hidden">
+                    <img src="背面.png" alt="身体数据可视化" data-view="back" class="hidden">
+                    <div class="zoom-controls">
+                        <button class="zoom-btn">
+                            <img src="放大.png" alt="放大">
+                        </button>
+                        <button class="zoom-btn">
+                            <img src="缩小.png" alt="缩小">
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 方案列表区域 -->
+        <div class="plans-section">
+            <div class="section-header">
+                <h2>我的减重方案</h2>
+                <button class="add-plan-btn">+ 添加方案</button>
+            </div>
+
+            <div class="plans-list">
+                <!-- 春季减重计划 -->
+                <div class="plan-card">
+                    <div class="plan-info">
+                        <h3>春季减重计划</h3>
+                        <div class="plan-details">
+                            <span class="weight-range">目标：75kg → 65kg</span>
+                            <span class="date-range">周期：2023-02-01 ~ 2023-04-30</span>
+                        </div>
+                        <div class="plan-tags">
+                            <span class="tag">🔥</span>
+                        </div>
+                    </div>
+                    <div class="plan-progress">
+                        <div class="progress-info">
+                            <span class="progress-text">完成度</span>
+                            <span class="progress-value">68%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 68%"></div>
+                        </div>
+                    </div>
+                    <button class="detail-btn" onclick="location.href='春季减重方案.html'">查看详情</button>
+                </div>
+
+                <!-- 冬季瘦身计划 -->
+                <div class="plan-card completed">
+                    <div class="plan-info">
+                        <h3>冬季瘦身计划</h3>
+                        <div class="plan-details">
+                            <span class="weight-range">目标：80kg → 75kg</span>
+                            <span class="date-range">周期：2024-12-01 ~ 2025-01-31</span>
+                        </div>
+                        <div class="plan-tags">
+                            <span class="tag">✅</span>
+                        </div>
+                    </div>
+                    <div class="plan-progress">
+                        <div class="progress-info">
+                            <span class="progress-text">完成度</span>
+                            <span class="progress-value">100%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <button class="detail-btn" onclick="location.href='冬季减重方案.html'">查看详情</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="scripts.js"></script>
+    <script>
+        const currentDate = new Date();
+        const year = currentDate.getFullYear();
+        const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+        const day = String(currentDate.getDate()).padStart(2, '0');
+        const formattedDate = `${year}-${month}-${day}`;
+        document.getElementById('current-time').textContent = formattedDate;
+        const isLoggedIn = sessionStorage.getItem('isLoggedIn') === 'true';
+        const user = sessionStorage.getItem('user') ? JSON.parse(sessionStorage.getItem('user')) : null;
+        const avatarPath = sessionStorage.getItem('avatarPath');
+        console.log('Is logged in:', isLoggedIn);
+        console.log('User object:', user);
+        console.log('Avatar path:', avatarPath);
+
+        if (isLoggedIn && user && user.name) {
+            document.getElementById('user').textContent = user.name;
+
+            const avatarImg = document.getElementById('avatar');
+            if (avatarPath && avatarImg) {
+                const correctedAvatarPath = 'python/' + avatarPath.replace(/\\/g, '/');
+                console.log("头像路径：", correctedAvatarPath);
+                avatarImg.src = correctedAvatarPath;
+            }
+        }
+        
+    // 更新当前体重显示
+    const currentWeightElement = document.getElementById('currentWeight');
+    if (user.weight) {
+        currentWeightElement.textContent = user.weight;
+    }
+    
+    document.addEventListener('DOMContentLoaded', function () {
+    const userId = user.id;
+    const apiUrl = `https://www.kexuejainfeila.cn:3009/get_bmi_chart/${userId}`;
+
+    fetch(apiUrl)
+       .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+       .then(data => {
+            const lineChartImg = document.getElementById('line-chart');
+            const emptyChartState = document.querySelector('.empty-chart-state');
+
+            if (data.line_chart_url) {
+                lineChartImg.src = data.line_chart_url;
+                lineChartImg.style.display = 'block';
+                emptyChartState.style.display = 'none';
+            }
+        })
+       .catch(error => {
+            console.error('Error fetching chart:', error);
+        });
+});
+        function openEditProfile() {
+            const modal = document.getElementById('editProfileModal');
+            modal.classList.remove('hidden');
+
+            // 获取当前页面数据
+            const userData = {
+                username: document.querySelector(".username").textContent,
+                avatar: document.querySelector(".avatar").src,
+                weight: document.querySelector(".stat-value.green").textContent,
+                bmi: document.querySelector(".stat-value.red").textContent,
+                workouts: document.querySelector(".stat-value.blue").textContent,
+                streak: document.querySelector(".stat-value.yellow").textContent,
+            };
+
+            // 发送数据到 iframe
+            const iframe = modal.querySelector("iframe");
+            iframe.contentWindow.postMessage({ type: "loadUserData", data: userData }, "*");
+        }
+
+        function closeEditProfile() {
+            document.getElementById('editProfileModal').classList.add('hidden');
+        }
+
+        function syncUserData(userData) {
+            if (userData) {
+                document.querySelector(".username").textContent = userData.username || "用户名";
+                document.querySelector(".avatar").src = userData.avatar || "avatar.jpg";
+                document.querySelector(".user-id").textContent = `ID: 10086123`;
+                document.querySelector(".stat-value.green").textContent = userData.weight || "68";
+                document.querySelector(".stat-value.red").textContent = userData.bmi || "20.8";
+                document.querySelector(".stat-value.blue").textContent = userData.workouts || "156";
+                document.querySelector(".stat-value.yellow").textContent = userData.streak || "24";
+            }
+        }
+
+        // 从 localStorage 加载数据
+        document.addEventListener("DOMContentLoaded", () => {
+            const userData = JSON.parse(localStorage.getItem("userData"));
+            syncUserData(userData);
+        });
+
+        // 监听来自 iframe 的消息
+        window.addEventListener("message", (event) => {
+            if (event.data.type === "updateUserData") {
+                syncUserData(event.data.data);
+            }
+        });
+
+        const visualizationImages = document.querySelectorAll(".visualization-container img");
+        let scale = 1;
+        let isDragging = false;
+        let startX, startY, currentX = 0, currentY = 0;
+        let currentImage;
+
+        // 初始化当前显示的图片为正面图片
+        currentImage = document.querySelector('.visualization-container img[data-view="front"]');
+        currentImage.classList.remove('hidden');
+
+        // 切换图片功能
+        const viewButtons = document.querySelectorAll('.view-controls .view-btn');
+        viewButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const view = button.dataset.view;
+                visualizationImages.forEach(img => {
+                    if (img.dataset.view === view) {
+                        img.classList.remove('hidden');
+                        currentImage = img;
+                        console.log(img.src);
+                    } else {
+                        img.classList.add('hidden');
+                    }
+                });
+                // // 重置缩放和位置
+                // scale = 1;
+                // currentX = 0;
+                // currentY = 0;
+                // currentImage.style.transform = `scale(${scale}) translate(${currentX}px, ${currentY}px)`;
+
+                const zoomButtons = document.querySelectorAll('.zoom-btn img');
+                zoomButtons.forEach(btnImg => {
+                btnImg.style.display = 'block'; // 确保图片显示为块级元素
+                });
+                // 移除所有按钮的激活状态
+                viewButtons.forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                // 为当前点击的按钮添加激活状态
+                button.classList.add('active');
+            });
+        });
+
+        // 放大功能
+        document.querySelector(".zoom-controls .zoom-btn:first-child").addEventListener("click", () => {
+            scale += 0.1;
+            currentImage.style.transform = `scale(${scale}) translate(${currentX}px, ${currentY}px)`;
+        });
+
+        // 缩小功能
+        document.querySelector(".zoom-controls .zoom-btn:last-child").addEventListener("click", () => {
+            if (scale > 0.1) {
+                scale -= 0.1;
+                currentImage.style.transform = `scale(${scale}) translate(${currentX}px, ${currentY}px)`;
+            }
+        });
+
+        // 拖拽功能
+        visualizationImages.forEach(img => {
+            img.addEventListener("mousedown", (e) => {
+                if (!img.classList.contains('hidden')) {
+                    isDragging = true;
+                    startX = e.clientX - currentX;
+                    startY = e.clientY - currentY;
+                    img.style.cursor = "grabbing";
+                }
+            });
+        });
+
+        document.addEventListener("mousemove", (e) => {
+            if (!isDragging) return;
+            currentX = e.clientX - startX;
+            currentY = e.clientY - startY;
+            currentImage.style.transform = `scale(${scale}) translate(${currentX}px, ${currentY}px)`;
+        });
+
+        document.addEventListener("mouseup", () => {
+            isDragging = false;
+            visualizationImages.forEach(img => {
+                if (!img.classList.contains('hidden')) {
+                    img.style.cursor = "grab";
+                }
+            });
+        });
+
+        document.querySelector('.add-plan-btn').addEventListener('click', () => {
+            const plansList = document.querySelector('.plans-list');
+
+            // 创建新的方案卡片
+            const newPlanCard = document.createElement('div');
+            newPlanCard.className = 'plan-card';
+            newPlanCard.innerHTML = `
+                <div class="plan-info">
+                    <h3>夏季减重计划</h3>
+                    <div class="plan-details">
+                        <span class="weight-range">目标：65kg → 55kg</span>
+                        <span class="date-range">周期：2025-07-01 ~ 2025-09-30</span>
+                    </div>
+                    <div class="plan-tags">
+                        <span class="tag">🌞</span>
+                    </div>
+                </div>
+                <div class="plan-progress">
+                    <div class="progress-info">
+                        <span class="progress-text">完成度</span>
+                        <span class="progress-value">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 0%"></div>
+                    </div>
+                </div>
+                <button class="detail-btn">查看详情</button>
+            `;
+
+            // 将新卡片添加到方案列表的最上面
+            plansList.prepend(newPlanCard);
+        });
+
+        document.querySelector('.generate-btn').addEventListener('click', () => {
+            const badgesContainer = document.querySelector('.badges-container');
+
+            // 定义徽章图片路径
+            const badgeImages = ['徽章1.png', '徽章2.png', '徽章3.png', '徽章4.png','徽章5.png','徽章6.png','徽章7.png','徽章8.png','徽章9.png'];
+
+            // 获取当前徽章数量
+            const currentBadgeCount = badgesContainer.querySelectorAll('.badge-item').length;
+
+            // 从第三个开始循环生成徽章
+            const badgeIndex = (currentBadgeCount - 2) % badgeImages.length;
+
+            // 创建新的徽章
+            const newBadge = document.createElement('div');
+            newBadge.className = 'badge-item';
+            newBadge.innerHTML = `
+                <div class="badge-icon">
+                    <img src="${badgeImages[badgeIndex]}" alt="徽章${badgeIndex + 1}">
+                </div>
+            `;
+
+            // 将新徽章添加到徽章容器的最前面
+            badgesContainer.prepend(newBadge);
+        });
+        document.addEventListener('DOMContentLoaded', function() {
+    // 初始化图表
+    const ctx = document.getElementById('weightChart').getContext('2d');
+    
+    // 模拟数据
+    const data = {
+        labels: ['1月', '2月', '3月', '4月', '5月', '6月'],
+        datasets: [{
+            label: '体重变化',
+            data: [75, 73, 71, 70, 68, 65],
+            borderColor: '#2c5aa9',
+            backgroundColor: 'rgba(44, 90, 169, 0.1)',
+            fill: true,
+            tension: 0.4
+        }]
+    };
+
+    // 图表配置
+    const config = {
+        type: 'line',
+        data: data,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    grid: {
+                        color: '#f0f0f0'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            },
+            elements: {
+                point: {
+                    radius: 4,
+                    hoverRadius: 6
+                }
+            }
+        }
+    };
+
+    // 创建图表
+    new Chart(ctx, config);
+
+    // 为按钮添加点击事件
+    document.querySelectorAll('.detail-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            // 这里可以添加查看详情的逻辑
+            console.log('查看详情');
+        });
+    });
+
+    // 添加方案按钮点击事件
+    document.querySelector('.add-plan-btn').addEventListener('click', function() {
+        // 这里可以添加新建方案的逻辑
+        console.log('添加新方案');
+    });
+}); 
+    </script>
+</body>
+
+</html>
+    
